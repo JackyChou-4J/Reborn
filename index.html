@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>專屬減脂與重訓助手</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  body { background: #f1f5f9; color: #1e293b; margin: 0; padding: 14px; line-height: 1.5; }
+  .container { max-width: 700px; margin: 0 auto; padding-bottom: 40px; }
+  h1 { font-size: 1.3rem; margin: 0 0 4px 0; color: #0f172a; }
+  .subtitle { font-size: 0.85rem; color: #64748b; margin-bottom: 14px; }
+  .dashboard { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 14px; position: sticky; top: 8px; z-index: 100; border: 1px solid #e2e8f0; }
+  .mode-switch { display: flex; gap: 8px; margin-bottom: 10px; }
+  .mode-btn { flex: 1; padding: 8px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
+  .mode-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-box { background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; }
+  .stat-label { font-size: 0.78rem; color: #64748b; display: flex; justify-content: space-between; }
+  .stat-val { font-size: 1.1rem; font-weight: 700; margin-top: 2px; }
+  .bar { height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .fill { height: 100%; background: #2563eb; width: 0%; transition: width 0.3s; }
+  .fill.pro { background: #16a34a; }
+  .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid #e2e8f0; }
+  .card-title { font-weight: 700; font-size: 0.98rem; margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chip { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 5px 10px; border-radius: 99px; font-size: 0.8rem; cursor: pointer; }
+  .chip.w { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+  .chip.a { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+  textarea, input { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+  textarea { min-height: 50px; resize: vertical; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-main { width: 100%; background: #2563eb; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 8px; }
+  .btn-sub { width: 100%; background: #e2e8f0; color: #334155; border: none; padding: 10px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; margin-top: 8px; }
+  details { margin-bottom: 12px; background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 10px 14px; }
+  summary { font-weight: 700; cursor: pointer; color: #1d4ed8; font-size: 0.9rem; }
+  .prompt-box { background: #f8fafc; padding: 10px; border-radius: 8px; font-size: 0.82rem; white-space: pre-wrap; margin-top: 8px; border: 1px solid #e2e8f0; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 20px; border-radius: 99px; font-size: 0.9rem; display: none; z-index: 999; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🏋️‍♂️ 專屬減脂與護踝重訓助手</h1>
+  <div class="subtitle">32歲男性 | 176cm / 123kg | 外食族・純喝水・左腳踝保護</div>
+
+  <details>
+    <summary>📌 第一次開啟新 AI 對話？點此複製「系統初始設定」</summary>
+    <div class="prompt-box" id="initPrompt">你現在是我的專屬減脂與重訓教練。請記住我的設定：
+- 基本數據：32歲男性，176cm / 123kg，純坐辦公室。
+- 運動習慣：下班後重訓每週 3～4 次，訓練後搭配靠背式腳踏車 20 分鐘。
+- 傷病限制：左腳腳踝有舊傷，雖不會痛但須避免腳踝發力、跳躍與踮腳動作（下肢一律以腳跟發力、固定機械或後鏈動作為主）。
+- 飲食環境：三餐全外食（超商與便當店為主），只喝白開水。
+- 每日目標：訓練日 2,350～2,400 大卡 / 蛋白質 180g；休息日 2,150～2,200 大卡 / 蛋白質 180g。
+
+收到我的「每日紀錄」後，請幫我：
+1. 精準估算今日總熱量與蛋白質克數，並標示達標與否。
+2. 給出明天外食或訓練的一句話微調建議。
+3. 若我有提到左腳踝或膝蓋不適，立刻替換下次訓練動作。</div>
+    <button class="btn-sub" onclick="copyBox('initPrompt')">複製初始設定指令</button>
+  </details>
+
+  <div class="dashboard">
+    <div class="mode-switch">
+      <button class="mode-btn active" id="btnTrain" onclick="setMode('train')">🔥 訓練日 (2380卡)</button>
+      <button class="mode-btn" id="btnRest" onclick="setMode('rest')">辦公休息日 (2180卡)</button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label"><span>預估熱量</span><span id="calTarget">2380 kcal</span></div>
+        <div class="stat-val" id="calCurrent">0 kcal</div>
+        <div class="bar"><div class="fill" id="calBar"></div></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label"><span>預估蛋白質</span><span>目標 180 g</span></div>
+        <div class="stat-val" id="proCurrent">0 g</div>
+        <div class="bar"><div class="fill pro" id="proBar"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row-2">
+      <div><div class="card-title">📅 日期</div><input type="date" id="recDate" onchange="saveAll()"></div>
+      <div><div class="card-title">⚖️ 空腹體重(kg)</div><input type="number" step="0.1" id="weight" placeholder="選填" onchange="saveAll()"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">🌅 早餐 (超商快選)</div>
+    <div class="chips">
+      <span class="chip" onclick="addFood('breakfast','無糖高纖豆漿1瓶')">+ 無糖豆漿</span>
+      <span class="chip" onclick="addFood('breakfast','茶葉蛋2顆')">+ 茶葉蛋x2</span>
+      <span class="chip" onclick="addFood('breakfast','烤地瓜1條(150g)')">+ 烤地瓜</span>
+      <span class="chip" onclick="addFood('breakfast','烤雞三明治')">+ 烤雞三明治</span>
+      <span class="chip" onclick="addFood('breakfast','黑咖啡')">+ 黑咖啡</span>
+    </div>
+    <textarea id="breakfast" oninput="recalc()"></textarea>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🍱 午餐 (便當店/超商)</div>
+    <div class="chips">
+      <span class="chip" onclick="addFood('lunch','去皮滷雞腿便當(飯半碗+3菜)')">+ 滷雞腿便當(半飯)</span>
+      <span class="chip" onclick="addFood('lunch','去皮滷雞腿便當(飯1碗+3菜)')">+ 滷雞腿便當(全飯)</span>
+      <span class="chip" onclick="addFood('lunch','煎魚排便當(飯半碗+3菜)')">+ 煎魚排便當(半飯)</span>
+      <span class="chip" onclick="addFood('lunch','超商健身餐盒')">+ 超商健身餐盒</span>
+      <span class="chip" onclick="addFood('lunch','加購舒肥雞胸1片')">+ 舒肥雞胸</span>
+    </div>
+    <textarea id="lunch" oninput="recalc()"></textarea>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚡ 下午練前補給 / 點心</div>
+    <div class="chips">
+      <span class="chip" onclick="addFood('snack','香蕉1根')">+ 香蕉1根</span>
+      <span class="chip" onclick="addFood('snack','御飯糰1個')">+ 御飯糰</span>
+      <span class="chip" onclick="addFood('snack','乳清蛋白1.5份')">+ 乳清1.5份</span>
+      <span class="chip" onclick="addFood('snack','無糖希臘優格')">+ 希臘優格</span>
+    </div>
+    <textarea id="snack" oninput="recalc()"></textarea>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🌙 晚餐 (練後修復)</div>
+    <div class="chips">
+      <span class="chip" onclick="addFood('dinner','舒肥雞胸1片')">+ 舒肥雞胸</span>
+      <span class="chip" onclick="addFood('dinner','溏心蛋2顆')">+ 溏心蛋x2</span>
+      <span class="chip" onclick="addFood('dinner','乳清蛋白1.5份')">+ 乳清1.5份</span>
+      <span class="chip" onclick="addFood('dinner','去皮雞腿便當(半飯)')">+ 便當(半飯)</span>
+      <span class="chip" onclick="addFood('dinner','生菜沙拉(和風醬)')">+ 和風沙拉</span>
+      <span class="chip" onclick="addFood('dinner','烤地瓜1條')">+ 烤地瓜</span>
+    </div>
+    <textarea id="dinner" oninput="recalc()"></textarea>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💪 今日重訓與有氧</div>
+    <div class="chips">
+      <span class="chip w" onclick="addTag('workout','Day1 上肢推(胸/肩/三頭)')">+ 上肢推</span>
+      <span class="chip w" onclick="addTag('workout','Day2 下肢護膝版(腿推機腳跟發力+腿後勾)')">+ 下肢(腿推)</span>
+      <span class="chip w" onclick="addTag('workout','Day4 上肢拉(背/後三角/二頭)')">+ 上肢拉</span>
+      <span class="chip w" onclick="addTag('workout','Day5 下肢後鏈版(臀推+RDL)')">+ 下肢(臀推)</span>
+      <span class="chip w" onclick="addTag('workout','靠背式腳踏車20分(足弓踩踏)')">+ 靠背腳踏車20分</span>
+      <span class="chip w" onclick="addTag('workout','純休息無重訓')">+ 今日休息</span>
+    </div>
+    <textarea id="workout" oninput="saveAll()"></textarea>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🦶 左腳踝與身體狀況</div>
+    <div class="chips">
+      <span class="chip a" onclick="addTag('status','左腳踝無感')">+ 左腳踝無感</span>
+      <span class="chip a" onclick="addTag('status','體力充足')">+ 體力充足</span>
+      <span class="chip a" onclick="addTag('status','下午微餓')">+ 下午微餓</span>
+      <span class="chip a" onclick="addTag('status','腳踝微緊')">+ 腳踝微緊</span>
+    </div>
+    <textarea id="status" oninput="saveAll()"></textarea>
+  </div>
+
+  <button class="btn-main" onclick="copyReport()">📋 一鍵產生並複製「AI 每日回報」</button>
+  <button class="btn-sub" onclick="resetForm()">🗑️ 清空今日欄位（開始新的一天）</button>
+</div>
+<div class="toast" id="toast">已複製！</div>
+
+<script>
+var mode = 'train';
+var db = [
+  ['去皮滷雞腿便當(飯半碗+3菜)', 620, 38],
+  ['去皮滷雞腿便當(飯1碗+3菜)', 760, 41],
+  ['煎魚排便當(飯半碗+3菜)', 580, 35],
+  ['去皮雞腿便當(半飯)', 620, 36],
+  ['無糖高纖豆漿1瓶', 165, 15],
+  ['烤地瓜1條(150g)', 180, 2],
+  ['加購舒肥雞胸1片', 130, 24],
+  ['生菜沙拉(和風醬)', 90, 2],
+  ['超商健身餐盒', 520, 32],
+  ['乳清蛋白1.5份', 180, 35],
+  ['無糖希臘優格', 120, 10],
+  ['烤雞三明治', 260, 16],
+  ['舒肥雞胸1片', 130, 24],
+  ['茶葉蛋2顆', 150, 14],
+  ['溏心蛋2顆', 140, 12],
+  ['烤地瓜1條', 180, 2],
+  ['御飯糰1個', 210, 5],
+  ['香蕉1根', 110, 1],
+  ['黑咖啡', 10, 0]
+];
+
+window.onload = function() {
+  document.getElementById('recDate').valueAsDate = new Date();
+  var raw = localStorage.getItem('fitData2026');
+  if (raw) {
+    var d = JSON.parse(raw);
+    if (d.mode) setMode(d.mode);
+    ['weight','breakfast','lunch','snack','dinner','workout','status'].forEach(function(k){
+      if(d[k]) document.getElementById(k).value = d[k];
+    });
+  }
+  recalc();
+};
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('btnTrain').className = m === 'train' ? 'mode-btn active' : 'mode-btn';
+  document.getElementById('btnRest').className = m === 'rest' ? 'mode-btn active' : 'mode-btn';
+  document.getElementById('calTarget').innerText = m === 'train' ? '2380 kcal' : '2180 kcal';
+  recalc();
+}
+
+function addFood(id, txt) {
+  var el = document.getElementById(id);
+  el.value = el.value ? el.value + '、' + txt : txt;
+  recalc();
+}
+
+function addTag(id, txt) {
+  var el = document.getElementById(id);
+  el.value = el.value ? el.value + '，' + txt : txt;
+  saveAll();
+}
+
+function recalc() {
+  var cal = 0, pro = 0;
+  ['breakfast','lunch','snack','dinner'].forEach(function(id) {
+    var str = document.getElementById(id).value;
+    for (var i = 0; i < db.length; i++) {
+      var item = db[i];
+      var parts = str.split(item[0]);
+      var cnt = parts.length - 1;
+      if (cnt > 0) {
+        cal += item[1] * cnt;
+        pro += item[2] * cnt;
+        str = parts.join('');
+      }
+    }
+  });
+  var target = mode === 'train' ? 2380 : 2180;
+  document.getElementById('calCurrent').innerText = cal + ' kcal';
+  document.getElementById('proCurrent').innerText = pro + ' g';
+  document.getElementById('calBar').style.width = Math.min(100, Math.round(cal / target * 100)) + '%';
+  document.getElementById('proBar').style.width = Math.min(100, Math.round(pro / 180 * 100)) + '%';
+  saveAll();
+}
+
+function saveAll() {
+  var d = { mode: mode };
+  ['weight','breakfast','lunch','snack','dinner','workout','status'].forEach(function(k){
+    d[k] = document.getElementById(k).value;
+  });
+  localStorage.setItem('fitData2026', JSON.stringify(d));
+}
+
+function showMsg(m) {
+  var t = document.getElementById('toast');
+  t.innerText = m;
+  t.style.display = 'block';
+  setTimeout(function(){ t.style.display = 'none'; }, 2200);
+}
+
+function copyBox(id) {
+  navigator.clipboard.writeText(document.getElementById(id).innerText).then(function(){
+    showMsg('✅ 已複製初始設定指令！');
+  });
+}
+
+function copyReport() {
+  var g = function(id){ return document.getElementById(id).value || '無'; };
+  var mStr = mode === 'train' ? '訓練日 (目標 2350~2400 卡)' : '辦公室休息日 (目標 2150~2200 卡)';
+  var w = document.getElementById('weight').value;
+  var txt = '【今日減脂紀錄 - ' + g('recDate') + '】\n' +
+            '- 狀態：' + mStr + '\n' +
+            (w ? '- 空腹體重：' + w + ' kg（請幫我評估本週掉秤進度）\n' : '') +
+            '- 早餐(超商)：' + g('breakfast') + '\n' +
+            '- 午餐(便當/外食)：' + g('lunch') + '\n' +
+            '- 練前/點心：' + g('snack') + '\n' +
+            '- 晚餐：' + g('dinner') + '\n' +
+            '- 今日運動：' + g('workout') + '\n' +
+            '- 身體與左腳踝狀況：' + g('status') + '\n\n' +
+            '請幫我計算今日總熱量與蛋白質克數，並給我明天的外食或訓練微調建議！';
+  navigator.clipboard.writeText(txt).then(function(){
+    showMsg('✅ 已複製！請貼上到 AI 對話視窗');
+  });
+}
+
+function resetForm() {
+  if (!confirm('確定要清空今日欄位嗎？')) return;
+  ['weight','breakfast','lunch','snack','dinner','workout','status'].forEach(function(k){
+    document.getElementById(k).value = '';
+  });
+  document.getElementById('recDate').valueAsDate = new Date();
+  recalc();
+  showMsg('已清空欄位');
+}
+</script>
+</body>
+</html>
