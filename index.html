@@ -1539,15 +1539,20 @@ async function saveExtraTraining() {
   if (!log[dateKey]) log[dateKey] = { sessions:[], weight:null, note:'' };
   if (!log[dateKey].sessions) log[dateKey].sessions = [];
 
+  const upgrades = {};
   if (plan.exercises) {
     plan.exercises.forEach((ex, i) => {
       if (extraExResults[i] === 'progressive') {
         const key = `${plan.muscle}_${ex.name}`;
         const curWeight = exWeights[key] || ex[mode].weight;
-        if (ex.name === '啞鈴側平舉' || ex.name === '啞鈴彎舉' || ex.name === '上斜啞鈴飛鳥' || ex.name === '啞鈴前平舉') {
-          if (typeof curWeight === 'number') exWeights[key] = parseFloat((curWeight + 1).toFixed(1));
-        } else if (typeof curWeight === 'number') {
-          exWeights[key] = parseFloat((curWeight + 2.5).toFixed(1));
+        if (typeof curWeight === 'number') {
+          if (!upgrades[key]) upgrades[key] = { prev: exWeights[key] !== undefined ? exWeights[key] : null };
+          if (ex.name === '啞鈴側平舉' || ex.name === '啞鈴彎舉' || ex.name === '上斜啞鈴飛鳥' || ex.name === '啞鈴前平舉') {
+            exWeights[key] = parseFloat((curWeight + 1).toFixed(1));
+          } else {
+            exWeights[key] = parseFloat((curWeight + 2.5).toFixed(1));
+          }
+          upgrades[key].set = exWeights[key];
         }
       }
     });
@@ -1561,6 +1566,7 @@ async function saveExtraTraining() {
     type: plan.type,
     timestamp: timeStr,
     isExtra: true,
+    upgrades,
     exercises: (plan.exercises || [])
       .map((ex, i) => ({ name: ex.name, result: extraExResults[i] || null }))
       .filter((_, i) => extraExResults[i] !== 'skip')
@@ -2652,6 +2658,7 @@ async function saveCheckin() {
     await cloudSave('weightLog', weightLog);
   }
 
+  const upgrades = {};
   if (plan.exercises) {
     plan.exercises.forEach((ex, i) => {
       if (exResults[i] === 'progressive') {
@@ -2667,7 +2674,9 @@ async function saveCheckin() {
           const isSmallIncrement = ex.name.includes('側平舉') || ex.name.includes('彎舉') || ex.name.includes('飛鳥') || ex.name.includes('前平舉');
           const increment = isSmallIncrement ? 1 : 2.5;
           // New base = actualMax + increment (so next time starts from what they actually did)
+          if (!upgrades[key]) upgrades[key] = { prev: exWeights[key] !== undefined ? exWeights[key] : null };
           exWeights[key] = parseFloat((actualMax + increment).toFixed(1));
+          upgrades[key].set = exWeights[key];
         }
       }
     });
@@ -2681,6 +2690,7 @@ async function saveCheckin() {
     type: plan.type,
     cycleKey,
     timestamp: timeStr,
+    upgrades,
     exercises: plan.exercises ? plan.exercises.map((ex, i) => ({
       name: ex.name,
       result: exResults[i] || null,
@@ -2791,11 +2801,7 @@ function showDetailPanel(dateKey, dow) {
 
   let sessionsHTML = '';
   if (sessions.length === 0) {
-    if (plan.type === 'rest') {
-      sessionsHTML = `<div style="color:var(--text3);font-size:13px;padding:8px 0 16px">休息日，無訓練紀錄</div>`;
-    } else {
-      sessionsHTML = `<div style="color:var(--text3);font-size:13px;padding:8px 0 16px">尚無打卡紀錄</div>`;
-    }
+    sessionsHTML = `<div style="color:var(--text3);font-size:13px;padding:8px 0 16px">尚無訓練紀錄</div>`;
   } else {
     sessions.forEach((s, si) => {
       const modeLabel = s.mode === 'fasted' ? '☕ 空腹' : '🍚 進食後';
@@ -2833,7 +2839,10 @@ function showDetailPanel(dateKey, dow) {
               <span style="font-family:'Space Mono',monospace;font-size:11px;color:${modeColor};font-weight:700">${sessionTitle}</span>
               ${extraTag}${muscleTag}
             </div>
-            <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text3)">${s.timestamp || ''}</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text3)">${s.timestamp || ''}</span>
+              ${entry.sessions ? `<button onclick="deleteSession('${dateKey}',${si})" style="font-family:'Space Mono',monospace;font-size:10px;padding:3px 8px;background:transparent;border:1px solid rgba(255,107,74,0.5);border-radius:6px;color:var(--accent2);cursor:pointer;letter-spacing:1px">🗑 刪除</button>` : ''}
+            </div>
           </div>
           ${exRows ? `<div class="detail-exercises">${exRows}</div>` : '<div style="color:var(--text3);font-size:12px">有氧日</div>'}
         </div>`;
@@ -2853,6 +2862,7 @@ function showDetailPanel(dateKey, dow) {
       <div class="detail-stat">
         <div class="detail-stat-label">體重</div>
         <div class="detail-stat-val">${entry.weight ? entry.weight + ' kg' : '—'}</div>
+        ${entry.weight ? `<button onclick="deleteWeight('${dateKey}')" style="margin-top:6px;font-family:'Space Mono',monospace;font-size:10px;padding:3px 8px;background:transparent;border:1px solid rgba(255,107,74,0.5);border-radius:6px;color:var(--accent2);cursor:pointer;letter-spacing:1px">🗑 刪除體重</button>` : ''}
       </div>
     </div>
     ${sessionsHTML}
@@ -2865,7 +2875,10 @@ function showDetailPanel(dateKey, dow) {
   const de = dietLog[dateKey];
   if (de) {
     const totals = de.totals || {};
-    let dietHTML = `<div style="margin-top:16px;font-family:'Space Mono',monospace;font-size:10px;color:var(--green);letter-spacing:2px;margin-bottom:10px">飲食紀錄</div>`;
+    let dietHTML = `<div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span style="font-family:'Space Mono',monospace;font-size:10px;color:var(--green);letter-spacing:2px">飲食紀錄</span>
+      <button onclick="deleteDiet('${dateKey}')" style="font-family:'Space Mono',monospace;font-size:10px;padding:3px 8px;background:transparent;border:1px solid rgba(255,107,74,0.5);border-radius:6px;color:var(--accent2);cursor:pointer;letter-spacing:1px">🗑 刪除</button>
+    </div>`;
 
     DIET_PLAN.forEach(meal => {
       const checks = de[meal.id] || [];
@@ -2898,6 +2911,80 @@ function showDetailPanel(dateKey, dow) {
 
     panel.innerHTML += dietHTML;
   }
+}
+
+// ══ 刪除紀錄 ══
+function dowOf(dateKey) {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  return new Date(y, m - 1, d).getDay();
+}
+
+function cleanupEntry(dateKey) {
+  const e = log[dateKey];
+  if (e && (!e.sessions || e.sessions.length === 0) && !e.weight && !e.note) delete log[dateKey];
+}
+
+function refreshAfterDelete(dateKey) {
+  renderCalendar();
+  showDetailPanel(dateKey, dowOf(dateKey));
+}
+
+async function deleteSession(dateKey, si) {
+  const entry = log[dateKey];
+  if (!entry || !entry.sessions || !entry.sessions[si]) return;
+  const s = entry.sessions[si];
+  const label = s.isExtra ? '這筆額外加練紀錄' : `第 ${si + 1} 次訓練紀錄`;
+  if (!confirm(`確定要刪除${label}嗎？\n\n刪除後無法復原。`)) return;
+
+  // 還原這筆紀錄造成的「超負荷升級」重量（只在重量沒被後來的紀錄再改過時還原）
+  if (s.upgrades) {
+    Object.entries(s.upgrades).forEach(([key, u]) => {
+      if (exWeights[key] === u.set) {
+        if (u.prev === null) delete exWeights[key]; else exWeights[key] = u.prev;
+      }
+    });
+    await cloudSave('exWeights', exWeights);
+  }
+
+  // 如果這筆是最新一次打卡造成循環前進，退回一天
+  let cycleChanged = false;
+  if (!s.isExtra && s.cycleKey) {
+    const ci = CYCLE.indexOf(s.cycleKey);
+    if (ci >= 0 && getCycleIndex() === (ci + 1) % CYCLE.length) {
+      setCycleIndex(ci);
+      cycleChanged = true;
+    }
+  }
+
+  entry.sessions.splice(si, 1);
+  cleanupEntry(dateKey);
+  await cloudSave('trainLog', log);
+
+  refreshAfterDelete(dateKey);
+  if (cycleChanged) renderCheckin();
+  showToast(cycleChanged ? '🗑 已刪除，訓練循環退回一天' : '🗑 已刪除訓練紀錄');
+}
+
+async function deleteWeight(dateKey) {
+  if (!confirm('確定要刪除這天的體重紀錄嗎？')) return;
+  if (log[dateKey]) log[dateKey].weight = null;
+  delete weightLog[dateKey];
+  cleanupEntry(dateKey);
+  await cloudSave('trainLog', log);
+  await cloudSave('weightLog', weightLog);
+  refreshAfterDelete(dateKey);
+  renderWeightChart();
+  showToast('🗑 已刪除體重紀錄');
+}
+
+async function deleteDiet(dateKey) {
+  if (!confirm('確定要刪除這天的飲食與飲水紀錄嗎？\n\n刪除後無法復原。')) return;
+  delete dietLog[dateKey];
+  await cloudSave('dietLog', dietLog);
+  initDietChecks();
+  plainWater = 0;
+  refreshAfterDelete(dateKey);
+  showToast('🗑 已刪除飲食紀錄');
 }
 
 async function saveNote(dateKey) {
