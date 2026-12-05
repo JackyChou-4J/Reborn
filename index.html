@@ -2,293 +2,3362 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>專屬減脂與重訓助手</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>訓練打卡</title>
+
+<!-- PWA Meta Tags -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="訓練打卡">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0f14">
+<meta name="description" content="個人化訓練與飲食打卡紀錄">
+
+<!-- PWA Icons (inline SVG as data URI) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%230d0f14'/%3E%3Ctext x='256' y='340' font-family='Arial' font-weight='bold' font-size='280' fill='%2300e5c0' text-anchor='middle'%3E💪%3C/text%3E%3C/svg%3E">
+
+<!-- Splash screens for iPhone -->
+<meta name="apple-touch-startup-image" content="">
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
-  body { background: #f1f5f9; color: #1e293b; margin: 0; padding: 14px; line-height: 1.5; }
-  .container { max-width: 700px; margin: 0 auto; padding-bottom: 40px; }
-  h1 { font-size: 1.3rem; margin: 0 0 4px 0; color: #0f172a; }
-  .subtitle { font-size: 0.85rem; color: #64748b; margin-bottom: 14px; }
-  .dashboard { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 14px; position: sticky; top: 8px; z-index: 100; border: 1px solid #e2e8f0; }
-  .mode-switch { display: flex; gap: 8px; margin-bottom: 10px; }
-  .mode-btn { flex: 1; padding: 8px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
-  .mode-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
-  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .stat-box { background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; }
-  .stat-label { font-size: 0.78rem; color: #64748b; display: flex; justify-content: space-between; }
-  .stat-val { font-size: 1.1rem; font-weight: 700; margin-top: 2px; }
-  .bar { height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 6px; }
-  .fill { height: 100%; background: #2563eb; width: 0%; transition: width 0.3s; }
-  .fill.pro { background: #16a34a; }
-  .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid #e2e8f0; }
-  .card-title { font-weight: 700; font-size: 0.98rem; margin-bottom: 8px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .chip { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 5px 10px; border-radius: 99px; font-size: 0.8rem; cursor: pointer; }
-  .chip.w { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
-  .chip.a { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
-  textarea, input { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
-  textarea { min-height: 50px; resize: vertical; }
-  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .btn-main { width: 100%; background: #2563eb; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 8px; }
-  .btn-sub { width: 100%; background: #e2e8f0; color: #334155; border: none; padding: 10px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; margin-top: 8px; }
-  details { margin-bottom: 12px; background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 10px 14px; }
-  summary { font-weight: 700; cursor: pointer; color: #1d4ed8; font-size: 0.9rem; }
-  .prompt-box { background: #f8fafc; padding: 10px; border-radius: 8px; font-size: 0.82rem; white-space: pre-wrap; margin-top: 8px; border: 1px solid #e2e8f0; }
-  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 20px; border-radius: 99px; font-size: 0.9rem; display: none; z-index: 999; }
+/* Safe area support for iPhone notch/home bar */
+:root {
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+  --bg: #0d0f14;
+  --surface: #141820;
+  --surface2: #1c2230;
+  --surface3: #242d3d;
+  --border: #2a3548;
+  --border2: #1e2a3a;
+  --accent: #00e5c0;
+  --accent2: #ff6b4a;
+  --accent3: #ffd166;
+  --blue: #4a9eff;
+  --purple: #a78bfa;
+  --green: #22c55e;
+  --text: #e2eaf5;
+  --text2: #8a9bb5;
+  --text3: #4a5a72;
+  --fasted: #6ee7b7;
+  --fasted-bg: rgba(110,231,183,0.08);
+  --fed-bg: rgba(255,209,102,0.08);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans TC', sans-serif;
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  font-size: 14px;
+  /* Bottom padding for iPhone home bar */
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ── NAV ── */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(13,15,20,0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0 20px;
+  padding-top: env(safe-area-inset-top);
+}
+
+.nav-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 3px;
+  color: var(--accent);
+  padding: 14px 0;
+  margin-right: 24px;
+}
+
+.nav-tab {
+  padding: 16px 18px;
+  font-size: 12px;
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 1px;
+  color: var(--text2);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── SECTIONS ── */
+.section { display: none; padding: 24px 20px; max-width: 900px; margin: 0 auto; }
+.section.active { display: block; }
+
+/* ── CHECKIN ── */
+.checkin-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.date-block .date-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 3px;
+  margin-bottom: 4px;
+}
+
+.date-block .date-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px;
+  letter-spacing: 2px;
+  color: var(--text);
+  line-height: 1;
+}
+
+.date-block .day-name {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 4px;
+}
+
+/* Mode toggle */
+.mode-toggle {
+  display: flex;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  gap: 0;
+}
+
+.mode-btn {
+  padding: 10px 18px;
+  font-size: 12px;
+  font-family: 'Space Mono', monospace;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+}
+
+.mode-btn.active-fed { background: var(--fed-bg); color: var(--accent3); }
+.mode-btn.active-fasted { background: var(--fasted-bg); color: var(--fasted); }
+
+/* Weight input */
+.weight-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+}
+
+.weight-row label {
+  font-size: 12px;
+  color: var(--text2);
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.weight-input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  width: 90px;
+  text-align: center;
+}
+
+.weight-input:focus { outline: none; border-color: var(--accent); }
+.weight-unit { color: var(--text2); font-size: 13px; }
+
+/* Day info */
+.day-info-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+}
+
+.day-info-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.day-type-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.cardio-info {
+  font-size: 12px;
+  color: var(--text2);
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 0.5px;
+  line-height: 1.6;
+}
+
+.cardio-info .param { color: var(--accent); font-weight: 700; }
+.cardio-info .param-fasted { color: var(--fasted); font-weight: 700; }
+
+/* Exercise cards */
+.warmup-section { margin-bottom: 16px; }
+.warmup-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--accent3);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.warmup-label::after { content:''; flex:1; height:1px; background:var(--border2); }
+
+.warmup-items {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.warmup-item {
+  background: rgba(255,209,102,0.08);
+  border: 1px solid rgba(255,209,102,0.2);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 11px;
+  color: var(--accent3);
+  font-family: 'Space Mono', monospace;
+}
+
+.exercises-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--text2);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.exercises-label::after { content:''; flex:1; height:1px; background:var(--border2); }
+
+.ex-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.ex-card.completed { border-color: var(--green); }
+.ex-card.progressive { border-color: var(--accent); }
+
+.ex-card-header {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.ex-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+  min-width: 20px;
+}
+
+.ex-name { flex: 1; font-size: 14px; font-weight: 500; }
+
+.ex-params {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--text2);
+  text-align: right;
+}
+
+.ex-params .val { color: var(--text); font-weight: 700; }
+.ex-params .val-fasted-color { color: var(--fasted); }
+
+/* Progressive overload indicator */
+.po-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.po-badge.standard { background: rgba(74,158,255,0.15); color: var(--blue); border: 1px solid var(--blue); }
+.po-badge.progressive { background: rgba(0,229,192,0.15); color: var(--accent); border: 1px solid var(--accent); }
+.po-badge.upgraded { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid var(--green); }
+
+.ex-card-body {
+  padding: 0 16px 14px;
+  border-top: 1px solid var(--border2);
+}
+
+.po-condition {
+  font-size: 11px;
+  color: var(--text2);
+  padding: 10px 0 10px;
+  line-height: 1.6;
+  border-bottom: 1px dashed var(--border2);
+  margin-bottom: 12px;
+}
+
+.po-condition strong { color: var(--accent); }
+.po-condition .next-weight { color: var(--accent3); font-weight: 700; }
+
+.check-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.check-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text2);
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.check-option:hover { border-color: var(--text2); }
+.check-option input { display: none; }
+
+.check-option.selected-standard { background: rgba(74,158,255,0.1); border-color: var(--blue); color: var(--blue); }
+.check-option.selected-progressive { background: rgba(0,229,192,0.1); border-color: var(--accent); color: var(--accent); }
+
+.check-indicator {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px;
+  flex-shrink: 0;
+}
+
+/* Save button */
+.save-btn {
+  width: 100%;
+  padding: 16px;
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  border-radius: 12px;
+  font-family: 'Space Mono', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  margin-top: 20px;
+  transition: opacity 0.2s, transform 0.1s;
+}
+
+.save-btn:hover { opacity: 0.9; }
+.save-btn:active { transform: scale(0.99); }
+
+.rest-day-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 32px;
+  text-align: center;
+}
+
+.rest-icon { font-size: 36px; margin-bottom: 12px; }
+.rest-title { font-family: 'Bebas Neue', sans-serif; font-size: 24px; color: var(--text2); letter-spacing: 2px; margin-bottom: 8px; }
+.rest-sub { font-size: 13px; color: var(--text3); }
+
+/* ── CALENDAR ── */
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.cal-nav-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 16px;
+  color: var(--text2);
+  cursor: pointer;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+
+.cal-nav-btn:hover { color: var(--text); border-color: var(--text2); }
+
+.cal-month-label {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 3px;
+  color: var(--text);
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 24px;
+}
+
+.cal-dow {
+  text-align: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 1px;
+  padding: 6px 0 10px;
+}
+
+.cal-cell {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+  position: relative;
+  min-height: 44px;
+}
+
+.cal-cell:hover { border-color: var(--border); background: var(--surface); }
+.cal-cell.empty { cursor: default; }
+.cal-cell.empty:hover { background: transparent; border-color: transparent; }
+
+.cal-cell .cal-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.cal-cell .cal-dots {
+  display: flex;
+  gap: 2px;
+  margin-top: 4px;
+}
+
+.cal-dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+}
+
+.cal-cell.has-training { border-color: var(--border2); }
+.cal-cell.has-training .cal-num { color: var(--accent); }
+.cal-cell.has-rest .cal-num { color: var(--text3); }
+.cal-cell.today { background: var(--surface2); border-color: var(--accent); }
+.cal-cell.today .cal-num { color: var(--accent); }
+.cal-cell.selected { background: var(--surface2); border-color: var(--blue); }
+
+/* Detail panel */
+.detail-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  display: none;
+}
+
+.detail-panel.visible { display: block; }
+
+.detail-date {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+.detail-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.detail-stat {
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.detail-stat-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+
+.detail-stat-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.detail-exercises {
+  margin-bottom: 14px;
+}
+
+.detail-ex-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border2);
+  font-size: 12px;
+}
+
+.detail-ex-item:last-child { border-bottom: none; }
+.detail-ex-name { color: var(--text2); }
+.detail-ex-result { font-family: 'Space Mono', monospace; font-size: 11px; }
+.detail-ex-result.standard { color: var(--blue); }
+.detail-ex-result.progressive { color: var(--accent); }
+
+.note-area {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--text);
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 13px;
+  resize: vertical;
+  min-height: 80px;
+  line-height: 1.6;
+}
+
+.note-area:focus { outline: none; border-color: var(--accent); }
+.note-area::placeholder { color: var(--text3); }
+
+.note-save-btn {
+  margin-top: 8px;
+  padding: 8px 20px;
+  background: transparent;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  color: var(--accent);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.note-save-btn:hover { background: rgba(0,229,192,0.1); }
+
+/* ── WEIGHT CHART ── */
+.chart-container {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.chart-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 3px;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+}
+
+.chart-area {
+  position: relative;
+  height: 220px;
+  margin-bottom: 8px;
+}
+
+canvas { width: 100% !important; }
+
+.chart-empty {
+  text-align: center;
+  padding: 60px 0;
+  color: var(--text3);
+  font-size: 13px;
+}
+
+.chart-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.chart-stat {
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 14px;
+  text-align: center;
+}
+
+.chart-stat-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.chart-stat-label {
+  font-size: 11px;
+  color: var(--text3);
+}
+
+.sets-list { margin-bottom: 4px; }
+
+.set-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--border2);
+  cursor: pointer;
+  transition: background 0.1s;
+  border-radius: 6px;
+}
+
+.set-row:last-child { border-bottom: none; }
+.set-row:hover { background: rgba(255,255,255,0.03); }
+
+.set-check {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  transition: all 0.15s;
+}
+
+.set-row.done .set-check {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--bg);
+}
+
+.set-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--text2);
+  min-width: 44px;
+}
+
+.set-detail {
+  flex: 1;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.set-rest {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+}
+
+.set-row.done .set-label,
+.set-row.done .set-detail,
+.set-row.done .set-rest { color: var(--text3); }
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--surface2);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 1px;
+  z-index: 999;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s;
+  pointer-events: none;
+}
+
+/* ── DIET ── */
+.diet-meal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.diet-meal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border2);
+}
+
+.diet-meal-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.diet-meal-kcal {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--text2);
+}
+
+.diet-item-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--border2);
+  transition: background 0.15s;
+}
+
+.diet-item-row:last-child { border-bottom: none; }
+.diet-item-row:hover { background: var(--surface2); }
+
+.diet-item-check {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  transition: all 0.15s;
+}
+
+.diet-item-check.checked { background: var(--green); border-color: var(--green); color: var(--bg); }
+
+.diet-item-name { flex: 1; font-size: 13px; }
+.diet-item-qty { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--accent3); white-space: nowrap; }
+.diet-item-macro { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--text3); white-space: nowrap; text-align: right; min-width: 90px; }
+
+.diet-summary-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.diet-summary-cell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+}
+
+.diet-summary-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.diet-summary-label { font-size: 10px; color: var(--text3); letter-spacing: 1px; }
+
+.diet-progress-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.diet-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.diet-progress-row:last-child { margin-bottom: 0; }
+
+.diet-progress-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--text2);
+  width: 56px;
+  flex-shrink: 0;
+}
+
+.diet-progress-bar-bg {
+  flex: 1;
+  height: 8px;
+  background: var(--surface2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.diet-progress-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.diet-progress-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--text2);
+  width: 72px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.toast.show { opacity: 1; transform: translateY(0); }
 </style>
 </head>
 <body>
-<div class="container">
-  <h1>🏋️‍♂️ 專屬減脂與護踝重訓助手</h1>
-  <div class="subtitle">32歲男性 | 176cm / 123kg | 外食族・純喝水・左腳踝保護</div>
 
-  <details>
-    <summary>📌 第一次開啟新 AI 對話？點此複製「系統初始設定」</summary>
-    <div class="prompt-box" id="initPrompt">你現在是我的專屬減脂與重訓教練。請記住我的設定：
-- 基本數據：32歲男性，176cm / 123kg，純坐辦公室。
-- 運動習慣：下班後重訓每週 3～4 次，訓練後搭配靠背式腳踏車 20 分鐘。
-- 傷病限制：左腳腳踝有舊傷，雖不會痛但須避免腳踝發力、跳躍與踮腳動作（下肢一律以腳跟發力、固定機械或後鏈動作為主）。
-- 飲食環境：三餐全外食（超商與便當店為主），只喝白開水。
-- 每日目標：訓練日 2,350～2,400 大卡 / 蛋白質 180g；休息日 2,150～2,200 大卡 / 蛋白質 180g。
-
-收到我的「每日紀錄」後，請幫我：
-1. 精準估算今日總熱量與蛋白質克數，並標示達標與否。
-2. 給出明天外食或訓練的一句話微調建議。
-3. 若我有提到左腳踝或膝蓋不適，立刻替換下次訓練動作。</div>
-    <button class="btn-sub" onclick="copyBox('initPrompt')">複製初始設定指令</button>
-  </details>
-
-  <div class="dashboard">
-    <div class="mode-switch">
-      <button class="mode-btn active" id="btnTrain" onclick="setMode('train')">🔥 訓練日 (2380卡)</button>
-      <button class="mode-btn" id="btnRest" onclick="setMode('rest')">辦公休息日 (2180卡)</button>
-    </div>
-    <div class="stats-grid">
-      <div class="stat-box">
-        <div class="stat-label"><span>預估熱量</span><span id="calTarget">2380 kcal</span></div>
-        <div class="stat-val" id="calCurrent">0 kcal</div>
-        <div class="bar"><div class="fill" id="calBar"></div></div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label"><span>預估蛋白質</span><span>目標 180 g</span></div>
-        <div class="stat-val" id="proCurrent">0 g</div>
-        <div class="bar"><div class="fill pro" id="proBar"></div></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="row-2">
-      <div><div class="card-title">📅 日期</div><input type="date" id="recDate" onchange="saveAll()"></div>
-      <div><div class="card-title">⚖️ 空腹體重(kg)</div><input type="number" step="0.1" id="weight" placeholder="選填" onchange="saveAll()"></div>
-    </div>
-  </div>
-  <div class="card">
-    <div class="card-title">🌅 早餐 (超商快選)</div>
-    <div class="chips">
-      <span class="chip" onclick="addFood('breakfast','無糖高纖豆漿1瓶')">+ 無糖豆漿</span>
-      <span class="chip" onclick="addFood('breakfast','茶葉蛋2顆')">+ 茶葉蛋x2</span>
-      <span class="chip" onclick="addFood('breakfast','烤地瓜1條(150g)')">+ 烤地瓜</span>
-      <span class="chip" onclick="addFood('breakfast','烤雞三明治')">+ 烤雞三明治</span>
-      <span class="chip" onclick="addFood('breakfast','黑咖啡')">+ 黑咖啡</span>
-    </div>
-    <textarea id="breakfast" oninput="recalc()"></textarea>
-  </div>
-
-  <div class="card">
-    <div class="card-title">🍱 午餐 (便當店/超商)</div>
-    <div class="chips">
-      <span class="chip" onclick="addFood('lunch','去皮滷雞腿便當(飯半碗+3菜)')">+ 滷雞腿便當(半飯)</span>
-      <span class="chip" onclick="addFood('lunch','去皮滷雞腿便當(飯1碗+3菜)')">+ 滷雞腿便當(全飯)</span>
-      <span class="chip" onclick="addFood('lunch','煎魚排便當(飯半碗+3菜)')">+ 煎魚排便當(半飯)</span>
-      <span class="chip" onclick="addFood('lunch','超商健身餐盒')">+ 超商健身餐盒</span>
-      <span class="chip" onclick="addFood('lunch','加購舒肥雞胸1片')">+ 舒肥雞胸</span>
-    </div>
-    <textarea id="lunch" oninput="recalc()"></textarea>
-  </div>
-
-  <div class="card">
-    <div class="card-title">⚡ 下午練前補給 / 點心</div>
-    <div class="chips">
-      <span class="chip" onclick="addFood('snack','香蕉1根')">+ 香蕉1根</span>
-      <span class="chip" onclick="addFood('snack','御飯糰1個')">+ 御飯糰</span>
-      <span class="chip" onclick="addFood('snack','乳清蛋白1.5份')">+ 乳清1.5份</span>
-      <span class="chip" onclick="addFood('snack','無糖希臘優格')">+ 希臘優格</span>
-    </div>
-    <textarea id="snack" oninput="recalc()"></textarea>
-  </div>
-
-  <div class="card">
-    <div class="card-title">🌙 晚餐 (練後修復)</div>
-    <div class="chips">
-      <span class="chip" onclick="addFood('dinner','舒肥雞胸1片')">+ 舒肥雞胸</span>
-      <span class="chip" onclick="addFood('dinner','溏心蛋2顆')">+ 溏心蛋x2</span>
-      <span class="chip" onclick="addFood('dinner','乳清蛋白1.5份')">+ 乳清1.5份</span>
-      <span class="chip" onclick="addFood('dinner','去皮雞腿便當(半飯)')">+ 便當(半飯)</span>
-      <span class="chip" onclick="addFood('dinner','生菜沙拉(和風醬)')">+ 和風沙拉</span>
-      <span class="chip" onclick="addFood('dinner','烤地瓜1條')">+ 烤地瓜</span>
-    </div>
-    <textarea id="dinner" oninput="recalc()"></textarea>
-  </div>
-
-  <div class="card">
-    <div class="card-title">💪 今日重訓與有氧</div>
-    <div class="chips">
-      <span class="chip w" onclick="addTag('workout','Day1 上肢推(胸/肩/三頭)')">+ 上肢推</span>
-      <span class="chip w" onclick="addTag('workout','Day2 下肢護膝版(腿推機腳跟發力+腿後勾)')">+ 下肢(腿推)</span>
-      <span class="chip w" onclick="addTag('workout','Day4 上肢拉(背/後三角/二頭)')">+ 上肢拉</span>
-      <span class="chip w" onclick="addTag('workout','Day5 下肢後鏈版(臀推+RDL)')">+ 下肢(臀推)</span>
-      <span class="chip w" onclick="addTag('workout','靠背式腳踏車20分(足弓踩踏)')">+ 靠背腳踏車20分</span>
-      <span class="chip w" onclick="addTag('workout','純休息無重訓')">+ 今日休息</span>
-    </div>
-    <textarea id="workout" oninput="saveAll()"></textarea>
-  </div>
-
-  <div class="card">
-    <div class="card-title">🦶 左腳踝與身體狀況</div>
-    <div class="chips">
-      <span class="chip a" onclick="addTag('status','左腳踝無感')">+ 左腳踝無感</span>
-      <span class="chip a" onclick="addTag('status','體力充足')">+ 體力充足</span>
-      <span class="chip a" onclick="addTag('status','下午微餓')">+ 下午微餓</span>
-      <span class="chip a" onclick="addTag('status','腳踝微緊')">+ 腳踝微緊</span>
-    </div>
-    <textarea id="status" oninput="saveAll()"></textarea>
-  </div>
-
-  <button class="btn-main" onclick="copyReport()">📋 一鍵產生並複製「AI 每日回報」</button>
-  <button class="btn-sub" onclick="resetForm()">🗑️ 清空今日欄位（開始新的一天）</button>
+<div class="nav">
+  <div class="nav-title">TRAINLOG</div>
+  <div class="nav-tab active" onclick="switchTab('checkin')">今日打卡</div>
+  <div class="nav-tab" onclick="switchTab('diet')">飲食打卡</div>
+  <div class="nav-tab" onclick="switchTab('calendar')">訓練紀錄</div>
+  <div class="nav-tab" onclick="switchTab('weight')">體重趨勢</div>
+  <div class="nav-tab" onclick="switchTab('progress')">進步追蹤</div>
+  <div class="nav-tab" onclick="switchTab('settings')">備份</div>
+  <div style="margin-left:auto;padding:0 12px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;align-self:center" id="storage-badge">⏳ 載入中</div>
 </div>
-<div class="toast" id="toast">已複製！</div>
+
+<!-- Loading overlay -->
+<div id="loading-overlay" style="
+  display:flex;position:fixed;inset:0;z-index:999;
+  background:rgba(13,15,20,0.95);
+  flex-direction:column;align-items:center;justify-content:center;gap:16px;">
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:4px;color:var(--accent)">TRAINLOG</div>
+  <div style="width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite"></div>
+  <div style="font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);letter-spacing:2px">載入雲端資料中…</div>
+  <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+</div>
+
+<!-- ====== CHECKIN ====== -->
+<div class="section active" id="sec-checkin">
+  <div class="checkin-header">
+    <div class="date-block">
+      <div class="date-label">TODAY</div>
+      <div class="date-val" id="today-date">--</div>
+      <div class="day-name" id="today-day">--</div>
+    </div>
+    <div class="mode-toggle">
+      <button class="mode-btn active-fed" id="btn-fed" onclick="setMode('fed')">🍚 進食後</button>
+      <button class="mode-btn" id="btn-fasted" onclick="setMode('fasted')">☕ 空腹</button>
+    </div>
+  </div>
+
+  <div class="weight-row">
+    <label>今日體重</label>
+    <input class="weight-input" id="today-weight" type="number" step="0.1" placeholder="--" />
+    <span class="weight-unit">kg（選填）</span>
+  </div>
+
+  <!-- 備份提醒 -->
+  <div id="backup-reminder" style="display:none;align-items:center;gap:12px;background:rgba(74,158,255,0.08);border:1px solid rgba(74,158,255,0.3);border-radius:12px;padding:12px 16px;margin-bottom:16px"></div>
+
+  <div id="checkin-content"></div>
+
+  <button class="save-btn" onclick="saveCheckin()">💾 儲存今日打卡</button>
+
+  <!-- Extra training -->
+  <div style="margin-top:12px">
+    <button class="save-btn" onclick="toggleExtraPanel()" id="extra-toggle-btn"
+      style="background:transparent;border:1px solid var(--border);color:var(--text2);font-size:12px;padding:12px;">
+      ＋ 新增額外訓練
+    </button>
+  </div>
+
+  <div id="extra-panel" style="display:none;margin-top:16px">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;">
+      <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--accent2);letter-spacing:3px;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+        額外加練
+        <span style="flex:1;height:1px;background:var(--border2);display:block"></span>
+      </div>
+
+      <!-- Pick muscle group -->
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;font-family:'Space Mono',monospace;letter-spacing:1px;">選擇部位</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px" id="extra-muscle-btns">
+        <button class="extra-muscle-btn" onclick="selectExtraMuscle('UA')" style="padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;font-family:'Space Mono',monospace;transition:all 0.15s">上半身 A・胸背</button>
+        <button class="extra-muscle-btn" onclick="selectExtraMuscle('UB')" style="padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;font-family:'Space Mono',monospace;transition:all 0.15s">上半身 B・肩背</button>
+        <button class="extra-muscle-btn" onclick="selectExtraMuscle('UC')" style="padding:8px 14px;border-radius:8px;border:1px solid rgba(212,128,10,0.5);background:rgba(212,128,10,0.08);color:#d4800a;font-size:12px;cursor:pointer;font-family:'Space Mono',monospace;transition:all 0.15s">上半身合併日・胸背肩</button>
+        <button class="extra-muscle-btn" onclick="selectExtraMuscle('L')" style="padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;font-family:'Space Mono',monospace;transition:all 0.15s">下半身・腿臀核心</button>
+      </div>
+
+      <!-- Exercises for selected muscle -->
+      <div id="extra-exercises-area"></div>
+
+      <!-- Save extra -->
+      <button id="extra-save-btn" onclick="saveExtraTraining()"
+        style="display:none;width:100%;padding:13px;background:var(--accent2);color:#fff;border:none;border-radius:10px;font-family:'Space Mono',monospace;font-size:13px;font-weight:700;letter-spacing:2px;cursor:pointer;margin-top:12px;transition:opacity 0.2s">
+        💪 儲存額外訓練
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== CALENDAR ====== -->
+<div class="section" id="sec-calendar">
+  <div class="cal-header">
+    <button class="cal-nav-btn" onclick="calPrev()">◀ 上個月</button>
+    <div class="cal-month-label" id="cal-month-label">--</div>
+    <button class="cal-nav-btn" onclick="calNext()">下個月 ▶</button>
+  </div>
+  <div class="cal-grid" id="cal-grid"></div>
+
+  <!-- Dot legend -->
+  <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:20px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;">
+    <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);font-family:'Space Mono',monospace">
+      <div style="width:7px;height:7px;border-radius:50%;background:var(--accent3)"></div>進食後訓練
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);font-family:'Space Mono',monospace">
+      <div style="width:7px;height:7px;border-radius:50%;background:var(--fasted)"></div>空腹訓練
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);font-family:'Space Mono',monospace">
+      <div style="width:7px;height:7px;border-radius:50%;background:var(--accent)"></div>達標超負荷
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);font-family:'Space Mono',monospace">
+      <div style="width:7px;height:7px;border-radius:50%;background:var(--accent2)"></div>額外加練
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);font-family:'Space Mono',monospace">
+      <div style="width:7px;height:7px;border-radius:50%;background:var(--green)"></div>飲食達標
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);font-family:'Space Mono',monospace">
+      <div style="width:7px;height:7px;border-radius:50%;background:var(--blue)"></div>飲食記錄
+    </div>
+  </div>
+
+  <div class="detail-panel" id="detail-panel"></div>
+</div>
+
+<!-- ====== WEIGHT CHART ====== -->
+<div class="section" id="sec-weight">
+  <div class="chart-container">
+    <div class="chart-title">// WEIGHT TREND</div>
+    <div class="chart-area">
+      <canvas id="weight-canvas"></canvas>
+      <div class="chart-empty" id="chart-empty" style="display:none">尚無體重資料，請在今日打卡中填寫體重</div>
+    </div>
+    <div class="chart-stats" id="chart-stats"></div>
+  </div>
+</div>
+
+<!-- ====== DIET ====== -->
+<div class="section" id="sec-diet">
+  <div class="checkin-header">
+    <div class="date-block">
+      <div class="date-label">飲食打卡</div>
+      <div class="date-val" id="diet-date">--</div>
+      <div class="day-name">目標：熱量 2,463 kcal｜蛋白質 166g</div>
+    </div>
+  </div>
+
+  <!-- Progress bars -->
+  <div class="diet-progress-wrap" id="diet-progress">
+    <div class="diet-progress-row">
+      <div class="diet-progress-label">熱量</div>
+      <div class="diet-progress-bar-bg"><div class="diet-progress-bar-fill" id="prog-kcal" style="width:0%;background:var(--accent3)"></div></div>
+      <div class="diet-progress-num" id="prog-kcal-num">0 / 2463</div>
+    </div>
+    <div class="diet-progress-row">
+      <div class="diet-progress-label">蛋白質</div>
+      <div class="diet-progress-bar-bg"><div class="diet-progress-bar-fill" id="prog-protein" style="width:0%;background:var(--accent)"></div></div>
+      <div class="diet-progress-num" id="prog-protein-num">0 / 166g</div>
+    </div>
+    <div class="diet-progress-row">
+      <div class="diet-progress-label">碳水</div>
+      <div class="diet-progress-bar-bg"><div class="diet-progress-bar-fill" id="prog-carb" style="width:0%;background:var(--blue)"></div></div>
+      <div class="diet-progress-num" id="prog-carb-num">0 / 240g</div>
+    </div>
+    <div class="diet-progress-row">
+      <div class="diet-progress-label">脂肪</div>
+      <div class="diet-progress-bar-bg"><div class="diet-progress-bar-fill" id="prog-fat" style="width:0%;background:var(--purple)"></div></div>
+      <div class="diet-progress-num" id="prog-fat-num">0 / 68g</div>
+    </div>
+    <div class="diet-progress-row">
+      <div class="diet-progress-label">飲水</div>
+      <div class="diet-progress-bar-bg"><div class="diet-progress-bar-fill" id="prog-water" style="width:0%;background:#38bdf8"></div></div>
+      <div class="diet-progress-num" id="prog-water-num">0 / 4410ml</div>
+    </div>
+  </div>
+
+  <!-- Water tracker -->
+  <div class="diet-meal-card" style="border-color:rgba(56,189,248,0.3)">
+    <div class="diet-meal-header">
+      <div>
+        <div class="diet-meal-title" style="color:#38bdf8">💧 飲水紀錄</div>
+        <div style="font-size:11px;color:var(--text3);font-family:'Space Mono',monospace;margin-top:2px">目標 4,410 ml｜豆漿自動計算</div>
+      </div>
+      <div style="font-family:'Space Mono',monospace;font-size:11px;color:var(--text2)" id="water-total-display">0 / 4410 ml</div>
+    </div>
+    <div style="padding:14px 18px;border-bottom:1px solid var(--border2)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-size:12px;color:var(--text2)">豆漿補水（自動）</div>
+        <div style="font-family:'Space Mono',monospace;font-size:12px;color:#38bdf8" id="soymilk-water">0 ml</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:12px;color:var(--text2)">白開水</div>
+        <div style="font-family:'Space Mono',monospace;font-size:12px;color:#38bdf8" id="plain-water-display">0 ml</div>
+      </div>
+    </div>
+    <!-- Quick add buttons -->
+    <div style="padding:14px 18px;border-bottom:1px solid var(--border2)">
+      <div style="font-size:11px;color:var(--text3);font-family:'Space Mono',monospace;letter-spacing:1px;margin-bottom:10px">快速新增白開水</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button onclick="addWater(200)" style="flex:1;min-width:60px;padding:8px 6px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);border-radius:8px;color:#38bdf8;font-family:'Space Mono',monospace;font-size:12px;cursor:pointer">+200ml</button>
+        <button onclick="addWater(300)" style="flex:1;min-width:60px;padding:8px 6px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);border-radius:8px;color:#38bdf8;font-family:'Space Mono',monospace;font-size:12px;cursor:pointer">+300ml</button>
+        <button onclick="addWater(500)" style="flex:1;min-width:60px;padding:8px 6px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);border-radius:8px;color:#38bdf8;font-family:'Space Mono',monospace;font-size:12px;cursor:pointer">+500ml</button>
+        <button onclick="addWater(600)" style="flex:1;min-width:60px;padding:8px 6px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);border-radius:8px;color:#38bdf8;font-family:'Space Mono',monospace;font-size:12px;cursor:pointer">+600ml</button>
+        <button onclick="addWater(1000)" style="flex:1;min-width:60px;padding:8px 6px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);border-radius:8px;color:#38bdf8;font-family:'Space Mono',monospace;font-size:12px;cursor:pointer">+1000ml</button>
+        <button onclick="resetWater()" style="flex:1;min-width:60px;padding:8px 6px;background:rgba(255,107,74,0.1);border:1px solid rgba(255,107,74,0.3);border-radius:8px;color:var(--accent2);font-family:'Space Mono',monospace;font-size:12px;cursor:pointer">重置</button>
+      </div>
+    </div>
+    <!-- Time-based reminders -->
+    <div style="padding:12px 18px">
+      <div style="font-size:11px;color:var(--text3);font-family:'Space Mono',monospace;letter-spacing:1px;margin-bottom:8px">分時建議</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px" id="water-schedule">
+        <div style="background:var(--surface2);border-radius:6px;padding:8px;text-align:center">
+          <div style="font-family:'Space Mono',monospace;font-size:9px;color:var(--text3)">起床</div>
+          <div style="font-family:'Space Mono',monospace;font-size:11px;color:#38bdf8">500ml</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:6px;padding:8px;text-align:center">
+          <div style="font-family:'Space Mono',monospace;font-size:9px;color:var(--text3)">上午</div>
+          <div style="font-family:'Space Mono',monospace;font-size:11px;color:#38bdf8">1000ml</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:6px;padding:8px;text-align:center">
+          <div style="font-family:'Space Mono',monospace;font-size:9px;color:var(--text3)">下午</div>
+          <div style="font-family:'Space Mono',monospace;font-size:11px;color:#38bdf8">1000ml</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:6px;padding:8px;text-align:center">
+          <div style="font-family:'Space Mono',monospace;font-size:9px;color:var(--text3)">訓練中</div>
+          <div style="font-family:'Space Mono',monospace;font-size:11px;color:#38bdf8">500ml</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:6px;padding:8px;text-align:center">
+          <div style="font-family:'Space Mono',monospace;font-size:9px;color:var(--text3)">訓練後</div>
+          <div style="font-family:'Space Mono',monospace;font-size:11px;color:#38bdf8">500ml</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:6px;padding:8px;text-align:center">
+          <div style="font-family:'Space Mono',monospace;font-size:9px;color:var(--text3)">豆漿</div>
+          <div style="font-family:'Space Mono',monospace;font-size:11px;color:#38bdf8">~1010ml</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="diet-meals-area"></div>
+
+  <button class="save-btn" onclick="saveDiet()" style="background:var(--green)">🥗 儲存今日飲食</button>
+</div>
+
+<!-- ====== PROGRESS ====== -->
+<div class="section" id="sec-progress">
+  <div style="margin-bottom:20px">
+    <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:3px;margin-bottom:12px">// 選擇動作</div>
+    <div id="progress-ex-picker" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px"></div>
+  </div>
+
+  <!-- Metric toggle -->
+  <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap" id="progress-metric-btns">
+    <button onclick="setProgressMetric('volume')" id="metric-volume"
+      style="padding:7px 14px;border-radius:8px;border:1px solid var(--accent);background:rgba(0,229,192,0.1);color:var(--accent);font-family:'Space Mono',monospace;font-size:11px;cursor:pointer;letter-spacing:1px">
+      訓練量 (Vol)
+    </button>
+    <button onclick="setProgressMetric('weight')" id="metric-weight"
+      style="padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:'Space Mono',monospace;font-size:11px;cursor:pointer;letter-spacing:1px">
+      最高重量 (kg)
+    </button>
+    <button onclick="setProgressMetric('reps')" id="metric-reps"
+      style="padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:'Space Mono',monospace;font-size:11px;cursor:pointer;letter-spacing:1px">
+      平均次數 (reps)
+    </button>
+  </div>
+
+  <!-- Chart -->
+  <div class="chart-container" id="progress-chart-wrap">
+    <div class="chart-title" id="progress-chart-title">// 選擇一個動作開始追蹤</div>
+    <div class="chart-area">
+      <canvas id="progress-canvas"></canvas>
+      <div id="progress-chart-empty" style="text-align:center;padding:60px 0;color:var(--text3);font-size:13px">
+        尚無資料。開始打卡訓練後即可追蹤進步！
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats summary -->
+  <div id="progress-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px"></div>
+
+  <!-- Records -->
+  <div id="progress-records" style="margin-top:20px"></div>
+</div>
+
+<!-- ====== SETTINGS / BACKUP ====== -->
+<div class="section" id="sec-settings">
+
+  <!-- Export -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:16px">
+    <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:3px;margin-bottom:6px">匯出備份</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.7">
+      將所有訓練、飲食、體重紀錄打包成 JSON 檔案。<br>
+      <span style="color:var(--accent3)">📱 iPhone 用戶：</span>點按鈕後會開新分頁，點右上角「<strong style="color:var(--text)">⎙ 分享</strong>」→「<strong style="color:var(--text)">儲存到檔案</strong>」或直接傳到 LINE。<br>
+      <span style="color:var(--text3)">💻 電腦用戶：</span>直接下載 JSON 檔案。
+    </div>
+    <button onclick="exportBackup()" style="width:100%;padding:14px;background:var(--accent);color:var(--bg);border:none;border-radius:10px;font-family:'Space Mono',monospace;font-size:13px;font-weight:700;letter-spacing:2px;cursor:pointer;margin-bottom:10px">
+      ⬇️ 匯出備份 JSON
+    </button>
+    <div id="export-info" style="font-size:11px;color:var(--text3);font-family:'Space Mono',monospace;text-align:center;display:none"></div>
+  </div>
+
+  <!-- Import -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:16px">
+    <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--accent2);letter-spacing:3px;margin-bottom:6px">匯入備份</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.7">
+      從之前匯出的 JSON 檔案還原資料。<br>
+      <span style="color:var(--accent2)">⚠️ 匯入會覆蓋目前的所有紀錄，請確認後再操作。</span>
+    </div>
+    <label style="display:block;width:100%;padding:14px;background:transparent;border:2px dashed var(--border);border-radius:10px;font-family:'Space Mono',monospace;font-size:13px;color:var(--text2);letter-spacing:2px;cursor:pointer;text-align:center;margin-bottom:10px;box-sizing:border-box">
+      📂 選擇備份檔案
+      <input type="file" accept=".json" onchange="importBackup(event)" style="display:none">
+    </label>
+    <div id="import-status" style="font-size:12px;font-family:'Space Mono',monospace;text-align:center;padding:8px;border-radius:6px;display:none"></div>
+  </div>
+
+  <!-- LINE guide -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:16px">
+    <div style="font-family:'Space Mono',monospace;font-size:10px;color:#06C755;letter-spacing:3px;margin-bottom:12px">📱 傳到 LINE 的步驟</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div style="background:#06C755;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;font-family:'Space Mono',monospace">1</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.6">點「匯出備份 JSON」，選擇<span style="color:var(--text)">「儲存到檔案」</span>→ 存到 iCloud Drive</div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div style="background:#06C755;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;font-family:'Space Mono',monospace">2</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.6">打開 LINE → 點右下角「主頁」→ 找到<span style="color:var(--text)">「我的記事本」</span></div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div style="background:#06C755;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;font-family:'Space Mono',monospace">3</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.6">點右下角「＋」→「檔案」→ 選剛才的 JSON 檔 → 傳送</div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div style="background:#06C755;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;font-family:'Space Mono',monospace">4</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.6">換裝置時，從 LINE 記事本下載 JSON → 回到這個頁面點「匯入備份」</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data summary -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px">
+    <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:3px;margin-bottom:14px">目前資料狀況</div>
+    <div id="data-summary" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
-var mode = 'train';
-var db = [
-  ['去皮滷雞腿便當(飯半碗+3菜)', 620, 38],
-  ['去皮滷雞腿便當(飯1碗+3菜)', 760, 41],
-  ['煎魚排便當(飯半碗+3菜)', 580, 35],
-  ['去皮雞腿便當(半飯)', 620, 36],
-  ['無糖高纖豆漿1瓶', 165, 15],
-  ['烤地瓜1條(150g)', 180, 2],
-  ['加購舒肥雞胸1片', 130, 24],
-  ['生菜沙拉(和風醬)', 90, 2],
-  ['超商健身餐盒', 520, 32],
-  ['乳清蛋白1.5份', 180, 35],
-  ['無糖希臘優格', 120, 10],
-  ['烤雞三明治', 260, 16],
-  ['舒肥雞胸1片', 130, 24],
-  ['茶葉蛋2顆', 150, 14],
-  ['溏心蛋2顆', 140, 12],
-  ['烤地瓜1條', 180, 2],
-  ['御飯糰1個', 210, 5],
-  ['香蕉1根', 110, 1],
-  ['黑咖啡', 10, 0]
-];
+// ══ DATA ══
+// 上下半身交替循環：UA → UB → LA → LB → 休息 → 重複
+// cycleDay 存在 localStorage 記錄目前在第幾天
+// required:true = 建議必做，required:false = 選做
+// targetCount = 今日最低完成動作數
 
-window.onload = function() {
-  document.getElementById('recDate').valueAsDate = new Date();
-  var raw = localStorage.getItem('fitData2026');
-  if (raw) {
-    var d = JSON.parse(raw);
-    if (d.mode) setMode(d.mode);
-    ['weight','breakfast','lunch','snack','dinner','workout','status'].forEach(function(k){
-      if(d[k]) document.getElementById(k).value = d[k];
-    });
+const CYCLE = ['UA', 'UB', 'L', 'rest'];
+
+const PLAN = {
+  rest: {
+    type:'rest'
+  },
+
+  UA: { // 上半身 A：胸背為主
+    type:'training', muscle:'上半身 A・胸背', color:'#c0392b',
+    targetCount: 4,
+    cardio:{ fed:{slope:7,speed:3.5,min:20}, fasted:{slope:5,speed:3.2,min:15} },
+    warmup:['5分鐘平地快走 (3.5 km/h)','空槓臥推 × 15下 × 2組','肩部繞環 × 10圈','胸背交替伸展 × 10'],
+    exercises:[
+      { name:'槓鈴臥推', required:true,
+        fed:{weight:70,sets:4,reps:'6～8',rest:120}, fasted:{weight:60,sets:4,reps:'6',rest:150},
+        po:'連續2次做到8下且有餘力 → 加2.5kg', note:'主項・胸部全面刺激' },
+      { name:'槓鈴俯身划船', required:true,
+        fed:{weight:70,sets:4,reps:'6～8',rest:120}, fasted:{weight:60,sets:3,reps:'6',rest:150},
+        po:'連續2次做到8下 → 加2.5kg', note:'主項・背部厚度' },
+      { name:'坐姿器械胸推', required:true,
+        fed:{weight:55,sets:3,reps:'10～12',rest:90}, fasted:{weight:45,sets:3,reps:'10',rest:120},
+        po:'連續2次做到12下 → 加5kg', note:'器械・胸部輔助' },
+      { name:'滑輪下拉', required:true,
+        fed:{weight:60,sets:3,reps:'10',rest:90}, fasted:{weight:50,sets:3,reps:'10',rest:90},
+        po:'連續2次做到10下 → 加5kg', note:'背闊肌寬度' },
+      { name:'上斜啞鈴臥推', required:false,
+        fed:{weight:30,sets:3,reps:'8～10',rest:90}, fasted:{weight:25,sets:3,reps:'8',rest:120},
+        po:'連續2次做到10下 → 加2.5kg', note:'上胸加強' },
+      { name:'坐姿划船機', required:false,
+        fed:{weight:65,sets:3,reps:'10～12',rest:90}, fasted:{weight:55,sets:3,reps:'10',rest:120},
+        po:'連續2次做到12下 → 加5kg', note:'器械・背部中段' },
+      { name:'滑輪三頭下壓', required:false,
+        fed:{weight:25,sets:3,reps:'12',rest:60}, fasted:{weight:20,sets:3,reps:'10',rest:90},
+        po:'連續2次做到12下 → 加2.5kg', note:'三頭孤立' },
+      { name:'啞鈴彎舉', required:false,
+        fed:{weight:10,sets:3,reps:'12',rest:60}, fasted:{weight:7.5,sets:3,reps:'10',rest:90},
+        po:'連續2次做到12下 → 加2.5kg', note:'二頭孤立' },
+    ]
+  },
+
+  UB: { // 上半身 B：肩背為主
+    type:'training', muscle:'上半身 B・肩背', color:'#1a5276',
+    targetCount: 4,
+    cardio:{ fed:{slope:7,speed:3.5,min:20}, fasted:{slope:5,speed:3.2,min:15} },
+    warmup:['5分鐘平地快走 (3.5 km/h)','空槓硬舉 × 8下 × 2組','肩部繞環 × 10圈','頸部活動度 × 10'],
+    exercises:[
+      { name:'槓鈴硬舉', required:true,
+        fed:{weight:110,sets:3,reps:'5',rest:180}, fasted:{weight:90,sets:2,reps:'4',rest:180},
+        po:'連續2次品質良好 → 加2.5kg', note:'主項・全身最大肌群' },
+      { name:'槓鈴肩推', required:true,
+        fed:{weight:30,sets:4,reps:'6～8',rest:120}, fasted:{weight:30,sets:3,reps:'6',rest:150},
+        po:'連續2次做到8下 → 加2.5kg', note:'主項・三角肌全面' },
+      { name:'單臂啞鈴划船', required:true,
+        fed:{weight:30,sets:3,reps:'10',rest:90}, fasted:{weight:25,sets:3,reps:'8',rest:120},
+        po:'連續2次做到10下 → 加2.5kg', note:'單側背部平衡' },
+      { name:'啞鈴側平舉', required:true,
+        fed:{weight:10,sets:4,reps:'12～15',rest:60}, fasted:{weight:7.5,sets:3,reps:'12',rest:90},
+        po:'連續2次做到15下 → 加2.5kg', note:'側三角孤立' },
+      { name:'引體向上／輔助引體', required:false,
+        fed:{weight:'體重',sets:3,reps:'力竭',rest:120}, fasted:{weight:'體重',sets:2,reps:'力竭',rest:120},
+        po:'連續2次達8下 → 加負重5kg', note:'背寬・背闊肌' },
+      { name:'反向蝴蝶機', required:false,
+        fed:{weight:35,sets:3,reps:'12～15',rest:60}, fasted:{weight:28,sets:3,reps:'12',rest:90},
+        po:'連續2次做到15下 → 加5kg', note:'器械・後三角' },
+      { name:'錘式彎舉', required:false,
+        fed:{weight:12.5,sets:3,reps:'12',rest:60}, fasted:{weight:10,sets:3,reps:'10',rest:90},
+        po:'連續2次做到12下 → 加2.5kg', note:'肱肌＋前臂' },
+      { name:'繩索側平舉', required:false,
+        fed:{weight:8,sets:3,reps:'15',rest:60}, fasted:{weight:6,sets:3,reps:'12',rest:90},
+        po:'連續2次做到15下 → 加1kg', note:'恆定張力・側三角' },
+    ]
+  },
+
+  UC: { // 上半身合併日：胸背肩綜合
+    type:'training', muscle:'上半身合併日・胸背肩', color:'#d4800a',
+    targetCount: 4,
+    cardio:{ fed:{slope:7,speed:3.5,min:15}, fasted:{slope:5,speed:3.2,min:10} },
+    warmup:['5分鐘平地快走 (3.5 km/h)','空槓臥推 × 12下','空槓硬舉 × 8下','肩部繞環 × 10圈'],
+    exercises:[
+      { name:'槓鈴臥推', required:true,
+        fed:{weight:70,sets:3,reps:'6～8',rest:120}, fasted:{weight:60,sets:3,reps:'6',rest:150},
+        po:'連續2次做到8下且有餘力 → 加2.5kg', note:'主項・胸部（組數減為3組保留體力）' },
+      { name:'單臂啞鈴划船', required:true,
+        fed:{weight:30,sets:3,reps:'10',rest:90}, fasted:{weight:25,sets:3,reps:'8',rest:120},
+        po:'連續2次做到10下 → 加2.5kg', note:'背部主項（取代俯身划船，避免背部過度疲勞）' },
+      { name:'坐姿器械胸推', required:true,
+        fed:{weight:55,sets:3,reps:'10～12',rest:90}, fasted:{weight:45,sets:3,reps:'10',rest:120},
+        po:'連續2次做到12下 → 加5kg', note:'胸部追加' },
+      { name:'啞鈴側平舉', required:true,
+        fed:{weight:10,sets:3,reps:'12～15',rest:60}, fasted:{weight:7.5,sets:3,reps:'12',rest:90},
+        po:'連續2次做到15下 → 加2.5kg', note:'側三角孤立' },
+      { name:'滑輪下拉', required:false,
+        fed:{weight:60,sets:3,reps:'10',rest:90}, fasted:{weight:50,sets:3,reps:'10',rest:90},
+        po:'連續2次做到10下 → 加5kg', note:'背闊肌寬度' },
+      { name:'槓鈴肩推', required:false,
+        fed:{weight:30,sets:3,reps:'6～8',rest:120}, fasted:{weight:30,sets:2,reps:'6',rest:150},
+        po:'連續2次做到8下 → 加2.5kg', note:'肩部主項（體力夠再加）' },
+      { name:'啞鈴彎舉', required:false,
+        fed:{weight:10,sets:3,reps:'12',rest:60}, fasted:{weight:7.5,sets:3,reps:'10',rest:90},
+        po:'連續2次做到12下 → 加2.5kg', note:'二頭追加' },
+      { name:'滑輪三頭下壓', required:false,
+        fed:{weight:25,sets:3,reps:'12',rest:60}, fasted:{weight:20,sets:3,reps:'10',rest:90},
+        po:'連續2次做到12下 → 加2.5kg', note:'三頭追加' },
+    ]
+  },
+
+  L: { // 下半身：股四頭＋後側鏈合併
+    type:'training', muscle:'下半身・腿臀核心', color:'#1e8449',
+    targetCount: 4,
+    cardio:{ fed:{slope:5,speed:3.2,min:15}, fasted:{slope:4,speed:3.0,min:10} },
+    warmup:['5分鐘平地慢走 (3.2 km/h)','空槓深蹲 × 12下 × 2組','髖關節繞環 × 10圈','彈力帶側走 × 10','腿後側靜態伸展 30秒 × 2'],
+    exercises:[
+      { name:'槓鈴背蹲', required:true,
+        fed:{weight:90,sets:4,reps:'6～8',rest:150}, fasted:{weight:80,sets:3,reps:'5',rest:180},
+        po:'連續2次做到8下 → 加2.5kg', note:'主項・腿部全面' },
+      { name:'羅馬尼亞硬舉', required:true,
+        fed:{weight:90,sets:3,reps:'8',rest:120}, fasted:{weight:75,sets:3,reps:'6',rest:150},
+        po:'連續2次做到8下品質良好 → 加2.5kg', note:'後側鏈・股二頭臀部' },
+      { name:'腿推機', required:true,
+        fed:{weight:130,sets:3,reps:'10',rest:90}, fasted:{weight:100,sets:2,reps:'8',rest:120},
+        po:'連續2次做到10下 → 加5kg', note:'器械・股四頭' },
+      { name:'懸吊抬腿', required:true,
+        fed:{weight:'體重',sets:3,reps:'12～15',rest:60}, fasted:{weight:'體重',sets:2,reps:'10',rest:60},
+        po:'連續2次做到15下 → 組數加到4組', note:'核心下腹' },
+      { name:'腿伸展機', required:false,
+        fed:{weight:45,sets:3,reps:'12～15',rest:60}, fasted:{weight:35,sets:3,reps:'12',rest:90},
+        po:'連續2次做到15下 → 加5kg', note:'器械・股四頭孤立' },
+      { name:'坐姿腿彎舉機', required:false,
+        fed:{weight:40,sets:3,reps:'12',rest:60}, fasted:{weight:32,sets:3,reps:'10',rest:90},
+        po:'連續2次做到12下 → 加5kg', note:'器械・股二頭孤立' },
+      { name:'跪姿後踢腿機', required:false,
+        fed:{weight:30,sets:3,reps:'15',rest:60}, fasted:{weight:25,sets:3,reps:'12',rest:90},
+        po:'連續2次做到15下 → 加5kg', note:'器械・臀部孤立' },
+      { name:'站姿小腿推蹬機', required:false,
+        fed:{weight:60,sets:3,reps:'15',rest:60}, fasted:{weight:50,sets:3,reps:'12',rest:90},
+        po:'連續2次做到15下 → 加5kg', note:'器械・小腿' },
+    ]
   }
-  recalc();
 };
 
-function setMode(m) {
-  mode = m;
-  document.getElementById('btnTrain').className = m === 'train' ? 'mode-btn active' : 'mode-btn';
-  document.getElementById('btnRest').className = m === 'rest' ? 'mode-btn active' : 'mode-btn';
-  document.getElementById('calTarget').innerText = m === 'train' ? '2380 kcal' : '2180 kcal';
-  recalc();
+// ── 循環進度管理 ──────────────────────────────────────────────────────────────
+// cycleIndex: 0=UA, 1=UB, 2=L, 3=rest（3練1休循環）
+function getCycleIndex() {
+  try { return parseInt(localStorage.getItem('cycleIndex') || '0'); } catch { return 0; }
 }
 
-function addFood(id, txt) {
-  var el = document.getElementById(id);
-  el.value = el.value ? el.value + '、' + txt : txt;
-  recalc();
+function setCycleIndex(i) {
+  try { localStorage.setItem('cycleIndex', String(i)); } catch {}
 }
 
-function addTag(id, txt) {
-  var el = document.getElementById(id);
-  el.value = el.value ? el.value + '，' + txt : txt;
-  saveAll();
+function getTodayPlan() {
+  const idx = getCycleIndex();
+  const key = CYCLE[idx];
+  return { key, plan: PLAN[key] };
 }
 
-function recalc() {
-  var cal = 0, pro = 0;
-  ['breakfast','lunch','snack','dinner'].forEach(function(id) {
-    var str = document.getElementById(id).value;
-    for (var i = 0; i < db.length; i++) {
-      var item = db[i];
-      var parts = str.split(item[0]);
-      var cnt = parts.length - 1;
-      if (cnt > 0) {
-        cal += item[1] * cnt;
-        pro += item[2] * cnt;
-        str = parts.join('');
+function advanceCycle() {
+  const next = (getCycleIndex() + 1) % CYCLE.length;
+  setCycleIndex(next);
+}
+
+
+function shiftCycle(delta) {
+  const cur = getCycleIndex();
+  const next = ((cur + delta) % CYCLE.length + CYCLE.length) % CYCLE.length;
+  setCycleIndex(next);
+  renderCheckin();
+}
+
+
+// 所有資料存在 window.storage（綁定 Claude 帳號，換手機不遺失）
+// 若 storage API 不可用則 fallback 到 localStorage
+
+async function cloudLoad(key, def) {
+  try {
+    if (window.storage) {
+      const res = await window.storage.get(key);
+      return res ? JSON.parse(res.value) : def;
+    }
+  } catch(e) {}
+  // fallback
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch { return def; }
+}
+
+async function cloudSave(key, val) {
+  try {
+    if (window.storage) {
+      await window.storage.set(key, JSON.stringify(val));
+      return;
+    }
+  } catch(e) {}
+  // fallback
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+
+// State
+let mode = 'fed';
+let calYear, calMonth;
+let selectedCalDate = null;
+let exWeights = {};
+let log = {};
+let weightLog = {};
+
+// ══ EXTRA TRAINING ══
+let extraSelectedDow = null;
+let extraExResults = {};
+
+function toggleExtraPanel() {
+  const panel = document.getElementById('extra-panel');
+  const btn = document.getElementById('extra-toggle-btn');
+  const open = panel.style.display === 'none';
+  panel.style.display = open ? 'block' : 'none';
+  btn.textContent = open ? '✕ 收起額外訓練' : '＋ 新增額外訓練';
+  btn.style.color = open ? 'var(--accent2)' : 'var(--text2)';
+  btn.style.borderColor = open ? 'var(--accent2)' : 'var(--border)';
+}
+
+function selectExtraMuscle(planKey) {
+  extraSelectedDow = planKey;
+  extraExResults = {};
+
+  document.querySelectorAll('.extra-muscle-btn').forEach(b => {
+    b.style.background = 'transparent';
+    b.style.color = 'var(--text2)';
+    b.style.borderColor = 'var(--border)';
+  });
+  event.target.style.background = 'rgba(255,107,74,0.12)';
+  event.target.style.color = 'var(--accent2)';
+  event.target.style.borderColor = 'var(--accent2)';
+
+  renderExtraExercises(planKey);
+}
+
+function renderExtraExercises(planKey) {
+  const area = document.getElementById('extra-exercises-area');
+  const plan = PLAN[planKey];
+  if (!plan) return;
+  const paramClass = mode === 'fed' ? 'param' : 'param-fasted';
+  const modeKey = mode;
+  const c = plan.cardio[modeKey];
+
+  if (plan.type === 'cardio') {
+    area.innerHTML = `
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-family:'Space Mono',monospace">有氧訓練參數</div>
+        <div class="cardio-info">
+          坡度 <span class="${paramClass}">${c.slope}</span>　
+          速度 <span class="${paramClass}">${c.speed} km/h</span>　
+          時間 <span class="${paramClass}">${c.min} 分鐘</span>
+        </div>
+      </div>`;
+    document.getElementById('extra-save-btn').style.display = 'block';
+    return;
+  }
+
+  // ── UC 合併日：特別版面 ──
+  const isUC = planKey === 'UC';
+
+  // Warmup
+  let html = '';
+  if (plan.warmup && plan.warmup.length) {
+    html += `<div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--accent3);letter-spacing:2px;margin-bottom:8px;">熱身項目</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">
+      ${plan.warmup.map(w => `<div class="warmup-item">✦ ${w}</div>`).join('')}
+    </div>`;
+  }
+
+  // UC 必練提示橫幅
+  if (isUC) {
+    const requiredExNames = plan.exercises.filter(e => e.required).map(e => e.name).join('　·　');
+    html += `
+      <div style="background:rgba(212,128,10,0.1);border:1px solid rgba(212,128,10,0.4);border-radius:10px;padding:12px 16px;margin-bottom:14px">
+        <div style="font-family:'Space Mono',monospace;font-size:10px;color:#d4800a;letter-spacing:2px;margin-bottom:6px">🔴 今日必練（4項）</div>
+        <div style="font-size:12px;color:var(--text);line-height:1.8">${requiredExNames}</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:6px">完成以上4項即達標。體力夠再加下方選做項目。</div>
+      </div>`;
+  }
+
+  // Exercise checkboxes
+  const sectionLabel = isUC
+    ? `<div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:2px;margin-bottom:10px;">全部動作（必練 🔴 ／選做 ⚪）</div>`
+    : `<div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:2px;margin-bottom:10px;">選擇要加練的動作</div>`;
+  html += sectionLabel;
+
+  plan.exercises.forEach((ex, i) => {
+    const params = ex[modeKey];
+    const key = `${plan.muscle}_${ex.name}`;
+    const curWeight = exWeights[key] !== undefined ? exWeights[key] : params.weight;
+    const isRequired = ex.required !== false;
+
+    const reqBadge = isUC
+      ? (isRequired
+          ? `<span style="font-size:9px;padding:2px 6px;background:rgba(212,128,10,0.15);color:#d4800a;border:1px solid #d4800a;border-radius:3px;margin-left:6px;font-family:'Space Mono',monospace;font-weight:700">必練</span>`
+          : `<span style="font-size:9px;padding:2px 6px;background:var(--surface3);color:var(--text3);border:1px solid var(--border);border-radius:3px;margin-left:6px;font-family:'Space Mono',monospace">選做</span>`)
+      : '';
+
+    const cardBorder = isUC && isRequired ? 'border:1px solid rgba(212,128,10,0.35)' : 'border:1px solid var(--border)';
+
+    html += `
+      <div class="ex-card" id="extra-ex-${i}" style="margin-bottom:8px;${cardBorder}">
+        <div class="ex-card-header" style="cursor:default">
+          <div class="ex-num">${String(i+1).padStart(2,'0')}</div>
+          <div class="ex-name">${ex.name}${reqBadge}</div>
+          <div class="ex-params">
+            <span class="val ${paramClass}">${curWeight}${typeof curWeight==='number'?'kg':''}</span>
+            <span style="color:var(--text3)"> × ${params.sets}組 × ${params.reps}下</span>
+          </div>
+        </div>
+        <div style="padding:0 16px 14px;border-top:1px solid var(--border2)">
+          ${ex.note ? `<div style="font-size:11px;color:var(--blue);margin-bottom:8px;padding:6px 0;border-bottom:1px solid var(--border2)">📌 ${ex.note}</div>` : ''}
+          <div class="po-condition" style="margin-bottom:10px">
+            <strong>漸進超負荷條件：</strong>${ex.po}
+          </div>
+          <div class="check-row">
+            <label class="check-option" id="extra-std-${i}" onclick="selectExtraResult(${i},'standard')">
+              <div class="check-indicator">○</div>一般標準
+            </label>
+            <label class="check-option" id="extra-po-${i}" onclick="selectExtraResult(${i},'progressive')">
+              <div class="check-indicator">★</div>達標超負荷
+            </label>
+            <label class="check-option" id="extra-skip-${i}" onclick="selectExtraResult(${i},'skip')" style="opacity:0.5">
+              <div class="check-indicator">—</div>不練
+            </label>
+          </div>
+        </div>
+      </div>`;
+  });
+
+  // 有氧建議（所有訓練日都顯示，UC 特別強調）
+  const cardioLabel = isUC ? '合併日有氧建議（訓練量較大，時間縮短）' : '訓練後有氧建議';
+  html += `
+    <div style="background:${isUC?'rgba(212,128,10,0.08)':'var(--surface2)'};border:1px solid ${isUC?'rgba(212,128,10,0.3)':'var(--border)'};border-radius:10px;padding:14px 16px;margin-top:4px">
+      <div style="font-family:'Space Mono',monospace;font-size:10px;color:${isUC?'#d4800a':'var(--text2)'};letter-spacing:2px;margin-bottom:10px">🏃 ${cardioLabel}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="background:var(--surface);border-radius:8px;padding:10px 12px;border:1px solid var(--border2)">
+          <div style="font-size:10px;color:var(--text3);font-family:'Space Mono',monospace;margin-bottom:4px">🍚 進食後</div>
+          <div style="font-family:'Space Mono',monospace;font-size:12px;color:var(--accent3)">坡度 ${c.slope}　${c.speed} km/h</div>
+          <div style="font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:var(--text);margin-top:2px">${c.min} 分鐘</div>
+        </div>
+        <div style="background:var(--surface);border-radius:8px;padding:10px 12px;border:1px solid var(--border2)">
+          <div style="font-size:10px;color:var(--text3);font-family:'Space Mono',monospace;margin-bottom:4px">☕ 空腹</div>
+          <div style="font-family:'Space Mono',monospace;font-size:12px;color:var(--fasted)">${isUC ? `坡度 ${PLAN['UC'].cardio.fasted.slope}　${PLAN['UC'].cardio.fasted.speed} km/h` : `坡度 ${c.slope}　${c.speed} km/h`}</div>
+          <div style="font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:var(--text);margin-top:2px">${isUC ? PLAN['UC'].cardio.fasted.min : c.min} 分鐘</div>
+        </div>
+      </div>
+    </div>`;
+
+  area.innerHTML = html;
+  document.getElementById('extra-save-btn').style.display = 'block';
+}
+
+function selectExtraResult(i, type) {
+  extraExResults[i] = type;
+  ['std','po','skip'].forEach(t => {
+    const el = document.getElementById(`extra-${t}-${i}`);
+    if (!el) return;
+    el.className = 'check-option';
+    if (t === 'std' && type === 'standard') el.className += ' selected-standard';
+    if (t === 'po' && type === 'progressive') el.className += ' selected-progressive';
+    if (t === 'skip' && type === 'skip') el.className += ' selected-standard';
+  });
+  const card = document.getElementById(`extra-ex-${i}`);
+  if (card) {
+    card.className = 'ex-card ' + (type === 'progressive' ? 'progressive' : type === 'skip' ? '' : 'completed');
+  }
+}
+
+async function saveExtraTraining() {
+  if (extraSelectedDow === null) { showToast('請先選擇部位'); return; }
+
+  const saveBtn = document.getElementById('extra-save-btn');
+  saveBtn.textContent = '⏳ 儲存中…';
+  saveBtn.disabled = true;
+
+  const now = new Date();
+  const dateKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const plan = PLAN[extraSelectedDow];
+
+  if (!log[dateKey]) log[dateKey] = { sessions:[], weight:null, note:'' };
+  if (!log[dateKey].sessions) log[dateKey].sessions = [];
+
+  if (plan.exercises) {
+    plan.exercises.forEach((ex, i) => {
+      if (extraExResults[i] === 'progressive') {
+        const key = `${plan.muscle}_${ex.name}`;
+        const curWeight = exWeights[key] || ex[mode].weight;
+        if (ex.name === '啞鈴側平舉' || ex.name === '啞鈴彎舉' || ex.name === '上斜啞鈴飛鳥' || ex.name === '啞鈴前平舉') {
+          if (typeof curWeight === 'number') exWeights[key] = parseFloat((curWeight + 1).toFixed(1));
+        } else if (typeof curWeight === 'number') {
+          exWeights[key] = parseFloat((curWeight + 2.5).toFixed(1));
+        }
       }
+    });
+    await cloudSave('exWeights', exWeights);
+  }
+
+  const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const session = {
+    mode,
+    muscle: plan.muscle,
+    type: plan.type,
+    timestamp: timeStr,
+    isExtra: true,
+    exercises: (plan.exercises || [])
+      .map((ex, i) => ({ name: ex.name, result: extraExResults[i] || null }))
+      .filter((_, i) => extraExResults[i] !== 'skip')
+  };
+
+  log[dateKey].sessions.push(session);
+  await cloudSave('trainLog', log);
+
+  saveBtn.textContent = '💪 儲存額外訓練';
+  saveBtn.disabled = false;
+
+  extraSelectedDow = null;
+  extraExResults = {};
+  document.getElementById('extra-panel').style.display = 'none';
+  document.getElementById('extra-toggle-btn').textContent = '＋ 新增額外訓練';
+  document.getElementById('extra-toggle-btn').style.color = 'var(--text2)';
+  document.getElementById('extra-toggle-btn').style.borderColor = 'var(--border)';
+  document.getElementById('extra-exercises-area').innerHTML = '';
+  document.getElementById('extra-save-btn').style.display = 'none';
+
+  renderCalendar();
+  showToast('💪 額外訓練已儲存！');
+}
+
+// ══ DIET DATA ══
+const DIET_GOALS = { kcal: 2463, protein: 166, carb: 240, fat: 68 };
+
+const DIET_PLAN = [
+  {
+    id: 'breakfast',
+    label: '早餐',
+    time: '07:00',
+    color: 'var(--accent3)',
+    items: [
+      { name: '無糖豆漿',    qty: '375ml（1包）',  protein: 11, carb: 10, fat: 4,   kcal: 120, cost: 25 },
+      { name: '燕麥',        qty: '2勺（50g）',    protein: 7,  carb: 34, fat: 3,   kcal: 190, cost: 11 },
+      { name: '乳清蛋白粉',  qty: '1勺（30g）',    protein: 24, carb: 3,  fat: 2,   kcal: 120, cost: 19 },
+      { name: '冷凍綜合莓果',qty: '3勺（90g）',    protein: 1,  carb: 18, fat: 0,   kcal: 65,  cost: 27 },
+      { name: '無鹽堅果',    qty: '1勺（28g）',    protein: 4,  carb: 6,  fat: 14,  kcal: 165, cost: 19 },
+      { name: '茶葉蛋',      qty: '2顆',           protein: 12, carb: 2,  fat: 10,  kcal: 150, cost: 24 },
+    ]
+  },
+  {
+    id: 'dinner',
+    label: '晚餐',
+    time: '21:00（訓練後30分內）',
+    color: 'var(--blue)',
+    items: [
+      { name: '無糖豆漿',    qty: '750ml（2包）',  protein: 22, carb: 20, fat: 8,   kcal: 240, cost: 50 },
+      { name: '燕麥',        qty: '1.5勺（38g）',  protein: 5,  carb: 26, fat: 2,   kcal: 145, cost: 8  },
+      { name: '乳清蛋白粉',  qty: '2勺（60g）',    protein: 48, carb: 6,  fat: 4,   kcal: 240, cost: 38 },
+      { name: '冷凍綜合莓果',qty: '3勺（90g）',    protein: 1,  carb: 18, fat: 0,   kcal: 65,  cost: 27 },
+      { name: '茶葉蛋',      qty: '1顆',           protein: 6,  carb: 1,  fat: 5,   kcal: 75,  cost: 12 },
+    ]
+  }
+];
+
+let dietLog = {}; // { 'YYYY-MM-DD': { breakfast: [true,false,...], dinner: [...] } }
+let dietChecks = {}; // current session checks { breakfast: [bool], dinner: [bool] }
+
+function initDietChecks() {
+  dietChecks = {};
+  DIET_PLAN.forEach(meal => {
+    dietChecks[meal.id] = meal.items.map(() => false);
+  });
+}
+
+function renderDiet() {
+  if (!document.getElementById('diet-meals-area')) return;
+
+  const now = new Date();
+  const dateKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  document.getElementById('diet-date').textContent =
+    `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`;
+
+  // 每天重新初始化，只有當天有儲存紀錄才還原勾選
+  initDietChecks();
+  plainWater = 0;
+
+  const saved = dietLog[dateKey];
+  if (saved && saved._date === dateKey) {
+    // 只還原當天的資料
+    DIET_PLAN.forEach(meal => {
+      if (saved[meal.id]) dietChecks[meal.id] = [...saved[meal.id]];
+    });
+    plainWater = saved.plainWater || 0;
+  }
+
+  const area = document.getElementById('diet-meals-area');
+  let html = '';
+
+  DIET_PLAN.forEach(meal => {
+    const checks = dietChecks[meal.id] || meal.items.map(() => false);
+    const mealKcal = meal.items.reduce((s, item, i) => s + (checks[i] ? item.kcal : 0), 0);
+    const mealProtein = meal.items.reduce((s, item, i) => s + (checks[i] ? item.protein : 0), 0);
+
+    html += `<div class="diet-meal-card">
+      <div class="diet-meal-header">
+        <div>
+          <div class="diet-meal-title" style="color:${meal.color}">${meal.label}</div>
+          <div style="font-size:11px;color:var(--text3);font-family:'Space Mono',monospace;margin-top:2px">${meal.time}</div>
+        </div>
+        <div class="diet-meal-kcal" id="meal-kcal-${meal.id}">
+          <span style="color:var(--accent3)">${mealKcal}</span> kcal｜
+          <span style="color:var(--accent)">${mealProtein}g</span> 蛋白
+        </div>
+      </div>`;
+
+    meal.items.forEach((item, i) => {
+      const checked = checks[i];
+      html += `<div class="diet-item-row" onclick="toggleDietItem('${meal.id}',${i})">
+        <div class="diet-item-check ${checked ? 'checked' : ''}" id="dc-${meal.id}-${i}">${checked ? '✓' : ''}</div>
+        <div class="diet-item-name">${item.name}</div>
+        <div class="diet-item-qty">${item.qty}</div>
+        <div class="diet-item-macro">${item.protein}g蛋白｜${item.kcal}kcal</div>
+      </div>`;
+    });
+
+    html += `</div>`;
+  });
+
+  area.innerHTML = html;
+  updateDietProgress();
+  updateWaterDisplay();
+}
+
+function toggleDietItem(mealId, idx) {
+  if (!dietChecks[mealId]) dietChecks[mealId] = DIET_PLAN.find(m => m.id === mealId).items.map(() => false);
+  dietChecks[mealId][idx] = !dietChecks[mealId][idx];
+
+  const el = document.getElementById(`dc-${mealId}-${idx}`);
+  if (dietChecks[mealId][idx]) {
+    el.classList.add('checked');
+    el.textContent = '✓';
+  } else {
+    el.classList.remove('checked');
+    el.textContent = '';
+  }
+
+  // Update meal header totals
+  const meal = DIET_PLAN.find(m => m.id === mealId);
+  const checks = dietChecks[mealId];
+  const mealKcal = meal.items.reduce((s, item, i) => s + (checks[i] ? item.kcal : 0), 0);
+  const mealProtein = meal.items.reduce((s, item, i) => s + (checks[i] ? item.protein : 0), 0);
+  document.getElementById(`meal-kcal-${mealId}`).innerHTML =
+    `<span style="color:var(--accent3)">${mealKcal}</span> kcal｜<span style="color:var(--accent)">${mealProtein}g</span> 蛋白`;
+
+  updateDietProgress();
+  updateWaterDisplay(); // soy milk checks affect water total
+}
+
+function updateDietProgress() {
+  const el = document.getElementById('prog-kcal');
+  if (!el) return; // 飲食頁未顯示時跳過
+
+  let totKcal = 0, totProtein = 0, totCarb = 0, totFat = 0;
+  DIET_PLAN.forEach(meal => {
+    const checks = dietChecks[meal.id] || [];
+    meal.items.forEach((item, i) => {
+      if (checks[i]) {
+        totKcal += item.kcal; totProtein += item.protein;
+        totCarb += item.carb; totFat += item.fat;
+      }
+    });
+  });
+
+  const pct = (val, goal) => Math.min(100, Math.round(val / goal * 100));
+  const barColor = (val, goal) => val >= goal ? 'var(--green)' : val >= goal * 0.8 ? 'var(--accent3)' : 'var(--accent)';
+
+  document.getElementById('prog-kcal').style.width = pct(totKcal, DIET_GOALS.kcal) + '%';
+  document.getElementById('prog-kcal').style.background = barColor(totKcal, DIET_GOALS.kcal);
+  document.getElementById('prog-kcal-num').textContent = `${totKcal} / ${DIET_GOALS.kcal}`;
+
+  document.getElementById('prog-protein').style.width = pct(totProtein, DIET_GOALS.protein) + '%';
+  document.getElementById('prog-protein').style.background = barColor(totProtein, DIET_GOALS.protein);
+  document.getElementById('prog-protein-num').textContent = `${totProtein} / ${DIET_GOALS.protein}g`;
+
+  document.getElementById('prog-carb').style.width = pct(totCarb, DIET_GOALS.carb) + '%';
+  document.getElementById('prog-carb-num').textContent = `${totCarb} / ${DIET_GOALS.carb}g`;
+
+  document.getElementById('prog-fat').style.width = pct(totFat, DIET_GOALS.fat) + '%';
+  document.getElementById('prog-fat-num').textContent = `${totFat} / ${DIET_GOALS.fat}g`;
+}
+
+// ══ WATER ══
+const WATER_GOAL = 4410;
+const SOYMILK_ML_PER_PACK = 375;
+const SOYMILK_WATER_RATIO = 0.90;
+
+let plainWater = 0; // ml of plain water added today
+
+function getSoymilkWater() {
+  // Count soy milk packs checked across all meals
+  let packs = 0;
+  DIET_PLAN.forEach(meal => {
+    const checks = dietChecks[meal.id] || [];
+    meal.items.forEach((item, i) => {
+      if (item.name === '無糖豆漿' && checks[i]) {
+        // parse ml from qty string e.g. "375ml（1包）" or "750ml（2包）"
+        const match = item.qty.match(/(\d+)ml/);
+        if (match) packs += parseInt(match[1]) / SOYMILK_ML_PER_PACK;
+      }
+    });
+  });
+  return Math.round(packs * SOYMILK_ML_PER_PACK * SOYMILK_WATER_RATIO);
+}
+
+function addWater(ml) {
+  plainWater += ml;
+  updateWaterDisplay();
+}
+
+function resetWater() {
+  plainWater = 0;
+  updateWaterDisplay();
+}
+
+function updateWaterDisplay() {
+  if (!document.getElementById('soymilk-water')) return; // 飲食頁未顯示時跳過
+
+  const soymilkWater = getSoymilkWater();
+  const total = soymilkWater + plainWater;
+  const pct = Math.min(100, Math.round(total / WATER_GOAL * 100));
+
+  document.getElementById('soymilk-water').textContent = `${soymilkWater} ml`;
+  document.getElementById('plain-water-display').textContent = `${plainWater} ml`;
+  document.getElementById('water-total-display').textContent = `${total} / ${WATER_GOAL} ml`;
+
+  const bar = document.getElementById('prog-water');
+  bar.style.width = pct + '%';
+  bar.style.background = total >= WATER_GOAL ? 'var(--green)' : total >= WATER_GOAL * 0.7 ? '#38bdf8' : '#0ea5e9';
+  document.getElementById('prog-water-num').textContent = `${total} / ${WATER_GOAL}ml`;
+}
+
+async function saveDiet() {
+  const btn = document.querySelector('#sec-diet .save-btn');
+  btn.textContent = '⏳ 儲存中…'; btn.disabled = true;
+
+  const now = new Date();
+  const dateKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+
+  if (!dietLog[dateKey]) dietLog[dateKey] = {};
+  dietLog[dateKey]._date = dateKey; // 標記日期，用於新日自動清空
+  DIET_PLAN.forEach(meal => {
+    dietLog[dateKey][meal.id] = [...(dietChecks[meal.id] || meal.items.map(() => false))];
+  });
+
+  // Save water
+  dietLog[dateKey].plainWater = plainWater;
+
+  // Compute totals
+  let totKcal = 0, totProtein = 0;
+  DIET_PLAN.forEach(meal => {
+    const checks = dietChecks[meal.id] || [];
+    meal.items.forEach((item, i) => {
+      if (checks[i]) { totKcal += item.kcal; totProtein += item.protein; }
+    });
+  });
+  const soymilkWater = getSoymilkWater();
+  dietLog[dateKey].totals = {
+    kcal: totKcal,
+    protein: totProtein,
+    water: soymilkWater + plainWater
+  };
+
+  await cloudSave('dietLog', dietLog);
+
+  btn.textContent = '🥗 儲存今日飲食'; btn.disabled = false;
+  renderCalendar();
+  showToast('🥗 飲食＋飲水記錄已儲存！');
+}
+
+// ══ BACKUP & RESTORE ══
+async function exportBackup() {
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+  const backup = {
+    _version: 1,
+    _exportedAt: now.toISOString(),
+    _exportedDate: dateStr,
+    trainLog: log,
+    weightLog: weightLog,
+    dietLog: dietLog,
+    exWeights: exWeights
+  };
+
+  const json = JSON.stringify(backup, null, 2);
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  if (isIOS) {
+    // iOS：開新分頁顯示 JSON，點分享按鈕儲存
+    const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(json);
+    window.open(dataUri, '_blank');
+    setTimeout(() => showToast('📱 點右上角「⎙」→ 儲存到檔案 / 傳到 LINE'), 800);
+  } else {
+    // 電腦：直接下載
+    const blob = new Blob([json], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `trainlog_backup_${dateStr}.json`;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 100);
+  }
+
+  // 記錄備份時間
+  try { localStorage.setItem('lastBackupAt', now.toISOString()); } catch {}
+
+  const info = document.getElementById('export-info');
+  if (info) {
+    const trainDays = Object.keys(log).length;
+    const weightDays = Object.keys(weightLog).length;
+    info.textContent = `✓ 已匯出：${trainDays} 天訓練紀錄、${weightDays} 筆體重資料`;
+    info.style.display = 'block';
+    info.style.color = 'var(--green)';
+  }
+
+  // 更新備份提醒狀態
+  renderBackupReminder();
+  showToast('✓ 備份已下載！存到 iCloud 或傳到 LINE');
+}
+
+async function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const statusEl = document.getElementById('import-status');
+  statusEl.style.display = 'block';
+  statusEl.style.background = 'rgba(74,158,255,0.1)';
+  statusEl.style.color = 'var(--blue)';
+  statusEl.textContent = '⏳ 讀取中…';
+
+  try {
+    const text = await file.text();
+    const backup = JSON.parse(text);
+
+    if (!backup._version || !backup.trainLog) {
+      throw new Error('檔案格式不正確');
+    }
+
+    // Confirm before overwrite
+    const trainDays = Object.keys(backup.trainLog || {}).length;
+    const weightDays = Object.keys(backup.weightLog || {}).length;
+    const confirmed = confirm(
+      `確定要匯入備份嗎？\n\n` +
+      `備份日期：${backup._exportedDate || '未知'}\n` +
+      `訓練紀錄：${trainDays} 天\n` +
+      `體重資料：${weightDays} 筆\n\n` +
+      `⚠️ 這會覆蓋目前的所有資料！`
+    );
+
+    if (!confirmed) {
+      statusEl.textContent = '已取消';
+      statusEl.style.color = 'var(--text3)';
+      return;
+    }
+
+    // Restore data
+    log = backup.trainLog || {};
+    weightLog = backup.weightLog || {};
+    dietLog = backup.dietLog || {};
+    exWeights = backup.exWeights || {};
+
+    // Save to storage
+    await Promise.all([
+      cloudSave('trainLog', log),
+      cloudSave('weightLog', weightLog),
+      cloudSave('dietLog', dietLog),
+      cloudSave('exWeights', exWeights)
+    ]);
+
+    statusEl.style.background = 'rgba(34,197,94,0.1)';
+    statusEl.style.color = 'var(--green)';
+    statusEl.textContent = `✓ 匯入成功！${trainDays} 天訓練 + ${weightDays} 筆體重已還原`;
+
+    // Refresh all views
+    renderCheckin();
+    renderCalendar();
+    renderWeightChart();
+    renderDataSummary();
+    showToast('✓ 備份匯入成功！');
+
+  } catch(e) {
+    statusEl.style.background = 'rgba(255,107,74,0.1)';
+    statusEl.style.color = 'var(--accent2)';
+    statusEl.textContent = `✗ 匯入失敗：${e.message}`;
+  }
+
+  // Reset file input
+  event.target.value = '';
+}
+
+function renderDataSummary() {
+  const el = document.getElementById('data-summary');
+  if (!el) return;
+
+  const trainDays = Object.keys(log).length;
+  const weightDays = Object.keys(weightLog).length;
+  const dietDays = Object.keys(dietLog).length;
+
+  // Count total sessions
+  const totalSessions = Object.values(log).reduce((sum, entry) => {
+    return sum + ((entry.sessions || []).length);
+  }, 0);
+
+  // Latest weight
+  const weightEntries = Object.entries(weightLog).sort((a,b) => b[0].localeCompare(a[0]));
+  const latestWeight = weightEntries.length > 0 ? `${weightEntries[0][1]} kg` : '尚無資料';
+
+  // Storage type
+  const storageType = window.storage ? '☁️ 雲端' : '📱 本機';
+
+  el.innerHTML = [
+    { label: '訓練天數', val: `${trainDays} 天` },
+    { label: '訓練次數', val: `${totalSessions} 次` },
+    { label: '體重紀錄', val: `${weightDays} 筆` },
+    { label: '最新體重', val: latestWeight },
+    { label: '飲食紀錄', val: `${dietDays} 天` },
+    { label: '儲存方式', val: storageType },
+  ].map(item => `
+    <div style="background:var(--surface2);border-radius:8px;padding:12px 14px">
+      <div style="font-size:10px;color:var(--text3);font-family:'Space Mono',monospace;letter-spacing:1px;margin-bottom:4px">${item.label}</div>
+      <div style="font-size:16px;font-weight:700;font-family:'Space Mono',monospace;color:var(--text)">${item.val}</div>
+    </div>`).join('');
+}
+
+function renderSettings() {
+  renderDataSummary();
+}
+
+// ══ PROGRESS TRACKING ══
+let selectedProgressEx = null;
+let progressMetric = 'volume'; // 'volume' | 'weight' | 'reps'
+
+// Build full exercise list from all training days
+function getAllExercises() {
+  const list = [];
+  const seen = new Set();
+  Object.values(PLAN).forEach(day => {
+    if (!day.exercises) return;
+    day.exercises.forEach(ex => {
+      if (!seen.has(ex.name)) {
+        seen.add(ex.name);
+        list.push({ name: ex.name, muscle: day.muscle, color: day.color });
+      }
+    });
+  });
+  return list;
+}
+
+// Extract progress data for a given exercise from log
+function getProgressData(exName) {
+  const points = [];
+  Object.entries(log).sort((a, b) => a[0].localeCompare(b[0])).forEach(([dateKey, entry]) => {
+    const sessions = entry.sessions || (entry.mode ? [entry] : []);
+    sessions.forEach(session => {
+      if (!session.exercises) return;
+      session.exercises.forEach(ex => {
+        if (ex.name !== exName || !ex.setData || !ex.result) return;
+        const validSets = ex.setData.filter(s => s && typeof s.weight === 'number' && s.reps > 0);
+        if (validSets.length === 0) return;
+        const maxWeight = Math.max(...validSets.map(s => s.weight));
+        const totalReps = validSets.reduce((sum, s) => sum + s.reps, 0);
+        const avgReps = Math.round(totalReps / validSets.length);
+        const volume = validSets.reduce((sum, s) => sum + s.weight * s.reps, 0);
+        points.push({ date: dateKey, maxWeight, avgReps, volume, sets: validSets.length });
+      });
+    });
+  });
+  return points;
+}
+
+function renderProgressPicker() {
+  const el = document.getElementById('progress-ex-picker');
+  if (!el) return;
+  const exercises = getAllExercises();
+  el.innerHTML = exercises.map(ex => `
+    <button onclick="selectProgressEx('${ex.name.replace(/'/g,"\\'")}','${ex.color}')"
+      id="prog-btn-${ex.name.replace(/[^a-zA-Z0-9]/g,'_')}"
+      style="padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;
+             color:var(--text2);font-size:12px;cursor:pointer;transition:all 0.15s;
+             font-family:'Noto Sans TC',sans-serif">
+      ${ex.name}
+    </button>`).join('');
+}
+
+function selectProgressEx(name, color) {
+  selectedProgressEx = name;
+  // Update button styles
+  getAllExercises().forEach(ex => {
+    const btn = document.getElementById(`prog-btn-${ex.name.replace(/[^a-zA-Z0-9]/g,'_')}`);
+    if (!btn) return;
+    if (ex.name === name) {
+      btn.style.background = color + '22';
+      btn.style.borderColor = color;
+      btn.style.color = color;
+    } else {
+      btn.style.background = 'transparent';
+      btn.style.borderColor = 'var(--border)';
+      btn.style.color = 'var(--text2)';
     }
   });
-  var target = mode === 'train' ? 2380 : 2180;
-  document.getElementById('calCurrent').innerText = cal + ' kcal';
-  document.getElementById('proCurrent').innerText = pro + ' g';
-  document.getElementById('calBar').style.width = Math.min(100, Math.round(cal / target * 100)) + '%';
-  document.getElementById('proBar').style.width = Math.min(100, Math.round(pro / 180 * 100)) + '%';
-  saveAll();
+  renderProgressChart();
 }
 
-function saveAll() {
-  var d = { mode: mode };
-  ['weight','breakfast','lunch','snack','dinner','workout','status'].forEach(function(k){
-    d[k] = document.getElementById(k).value;
+function setProgressMetric(metric) {
+  progressMetric = metric;
+  ['volume','weight','reps'].forEach(m => {
+    const btn = document.getElementById(`metric-${m}`);
+    if (!btn) return;
+    if (m === metric) {
+      btn.style.borderColor = 'var(--accent)';
+      btn.style.background = 'rgba(0,229,192,0.1)';
+      btn.style.color = 'var(--accent)';
+    } else {
+      btn.style.borderColor = 'var(--border)';
+      btn.style.background = 'transparent';
+      btn.style.color = 'var(--text2)';
+    }
   });
-  localStorage.setItem('fitData2026', JSON.stringify(d));
+  renderProgressChart();
 }
 
-function showMsg(m) {
-  var t = document.getElementById('toast');
-  t.innerText = m;
-  t.style.display = 'block';
-  setTimeout(function(){ t.style.display = 'none'; }, 2200);
+function renderProgressChart() {
+  const canvas = document.getElementById('progress-canvas');
+  const empty = document.getElementById('progress-chart-empty');
+  const statsEl = document.getElementById('progress-stats');
+  const titleEl = document.getElementById('progress-chart-title');
+  const recordsEl = document.getElementById('progress-records');
+  if (!canvas) return;
+
+  if (!selectedProgressEx) {
+    canvas.style.display = 'none';
+    empty.style.display = 'block';
+    empty.textContent = '選擇上方動作開始追蹤';
+    statsEl.innerHTML = '';
+    recordsEl.innerHTML = '';
+    return;
+  }
+
+  const data = getProgressData(selectedProgressEx);
+  const metricLabels = { volume: '訓練量（kg×reps）', weight: '最高重量（kg）', reps: '平均次數' };
+  titleEl.textContent = `// ${selectedProgressEx} · ${metricLabels[progressMetric]}`;
+
+  if (data.length === 0) {
+    canvas.style.display = 'none';
+    empty.style.display = 'block';
+    empty.textContent = '此動作尚無訓練紀錄，開始打卡後即可追蹤！';
+    statsEl.innerHTML = '';
+    recordsEl.innerHTML = '';
+    return;
+  }
+
+  canvas.style.display = 'block';
+  empty.style.display = 'none';
+
+  const W = canvas.parentElement.offsetWidth || 600;
+  const H = 220;
+  canvas.width = W * 2;
+  canvas.height = H * 2;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2, 2);
+  ctx.clearRect(0, 0, W, H);
+
+  const values = data.map(d => progressMetric === 'volume' ? d.volume : progressMetric === 'weight' ? d.maxWeight : d.avgReps);
+  const minV = Math.min(...values) * 0.9;
+  const maxV = Math.max(...values) * 1.1;
+  const pad = { top: 20, right: 16, bottom: 36, left: 56 };
+  const cW = W - pad.left - pad.right;
+  const cH = H - pad.top - pad.bottom;
+
+  // Grid lines
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.top + (cH / 4) * i;
+    ctx.strokeStyle = 'rgba(42,53,72,0.8)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + cW, y); ctx.stroke();
+    const val = (maxV - (maxV - minV) * (i / 4));
+    ctx.fillStyle = '#4a5a72'; ctx.font = '10px Space Mono, monospace'; ctx.textAlign = 'right';
+    ctx.fillText(progressMetric === 'volume' ? Math.round(val) : val.toFixed(1).replace('.0',''), pad.left - 6, y + 4);
+  }
+
+  // Points
+  const pts = data.map((d, i) => ({
+    x: pad.left + (data.length > 1 ? (i / (data.length - 1)) * cW : cW / 2),
+    y: pad.top + cH * (1 - (values[i] - minV) / (maxV - minV || 1))
+  }));
+
+  // Gradient fill
+  const exColor = getAllExercises().find(e => e.name === selectedProgressEx)?.color || '#00e5c0';
+  const hexToRgb = h => { const r = parseInt(h.slice(1,3),16), g = parseInt(h.slice(3,5),16), b = parseInt(h.slice(5,7),16); return `${r},${g},${b}`; };
+  const rgb = hexToRgb(exColor.startsWith('#') ? exColor : '#00e5c0');
+  const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + cH);
+  grad.addColorStop(0, `rgba(${rgb},0.25)`);
+  grad.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pad.top + cH);
+  pts.forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.lineTo(pts[pts.length-1].x, pad.top + cH);
+  ctx.closePath(); ctx.fill();
+
+  // Line
+  ctx.strokeStyle = exColor.startsWith('#') ? exColor : '#00e5c0';
+  ctx.lineWidth = 2; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+  ctx.stroke();
+
+  // Dots + hover values
+  pts.forEach((p, i) => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = exColor.startsWith('#') ? exColor : '#00e5c0';
+    ctx.fill();
+    // Value label on top of dot
+    if (data.length <= 8) {
+      ctx.fillStyle = '#e2eaf5'; ctx.font = '9px Space Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(progressMetric === 'volume' ? Math.round(values[i]) : values[i].toFixed(1).replace('.0',''), p.x, p.y - 8);
+    }
+  });
+
+  // X axis labels
+  const step = Math.max(1, Math.floor(data.length / 6));
+  ctx.fillStyle = '#4a5a72'; ctx.font = '9px Space Mono, monospace'; ctx.textAlign = 'center';
+  data.forEach((d, i) => {
+    if (i % step === 0 || i === data.length - 1) {
+      const [y, m, day] = d.date.split('-');
+      ctx.fillText(`${m}/${day}`, pts[i].x, H - 10);
+    }
+  });
+
+  // Stats
+  const first = values[0], last = values[values.length - 1];
+  const best = Math.max(...values);
+  const change = last - first;
+  const changePct = first > 0 ? ((change / first) * 100).toFixed(1) : '0';
+  const changeColor = change >= 0 ? 'var(--green)' : 'var(--accent2)';
+  statsEl.innerHTML = `
+    <div class="chart-stat"><div class="chart-stat-val">${progressMetric==='volume'?Math.round(last):last.toFixed(1).replace('.0','')}</div><div class="chart-stat-label">最新數值</div></div>
+    <div class="chart-stat"><div class="chart-stat-val">${progressMetric==='volume'?Math.round(best):best.toFixed(1).replace('.0','')}</div><div class="chart-stat-label">歷史最高</div></div>
+    <div class="chart-stat"><div class="chart-stat-val" style="color:${changeColor}">${change>=0?'+':''}${progressMetric==='volume'?Math.round(change):change.toFixed(1).replace('.0','')} (${changePct}%)</div><div class="chart-stat-label">總進步幅度</div></div>
+  `;
+
+  // Recent records table
+  const recent = [...data].reverse().slice(0, 8);
+  recordsEl.innerHTML = `
+    <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:3px;margin-bottom:12px">近期訓練紀錄</div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden">
+      <div style="display:grid;grid-template-columns:80px 1fr 1fr 1fr 60px;padding:8px 14px;border-bottom:1px solid var(--border2);font-family:'Space Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:1px">
+        <span>日期</span><span>最高重量</span><span>平均次數</span><span>訓練量</span><span>組數</span>
+      </div>
+      ${recent.map((d, i) => {
+        const isBestVol = d.volume === best && progressMetric === 'volume';
+        const isBestW = d.maxWeight === Math.max(...data.map(x=>x.maxWeight)) && progressMetric === 'weight';
+        const highlight = (isBestVol || isBestW) ? 'background:rgba(0,229,192,0.05);' : '';
+        const [y,m,day] = d.date.split('-');
+        return `<div style="display:grid;grid-template-columns:80px 1fr 1fr 1fr 60px;padding:10px 14px;border-bottom:1px solid var(--border2);font-family:'Space Mono',monospace;font-size:11px;${highlight}">
+          <span style="color:var(--text2)">${m}/${day}</span>
+          <span style="color:${exColor.startsWith('#')?exColor:'var(--accent)'};font-weight:700">${d.maxWeight}kg</span>
+          <span>${d.avgReps}下</span>
+          <span>${Math.round(d.volume)}</span>
+          <span style="color:var(--text3)">${d.sets}組</span>
+        </div>`;
+      }).join('')}
+    </div>`;
 }
 
-function copyBox(id) {
-  navigator.clipboard.writeText(document.getElementById(id).innerText).then(function(){
-    showMsg('✅ 已複製初始設定指令！');
+function renderProgress() {
+  renderProgressPicker();
+  renderProgressChart();
+}
+
+function confirmRestoreLightMode() {
+  const ok = confirm('確定手動恢復原始重量嗎？\n\n建議連續完成3次訓練後再恢復，這樣關節和肌肉才有足夠適應時間。');
+  if (!ok) return;
+  restoreLightMode();
+  renderCheckin();
+  showToast('✓ 已恢復原始訓練重量');
+}
+
+// ══ LIGHT MODE（超過7天未訓練自動降重量60%）══
+let lightModeActive = false;
+
+function checkAndApplyLightMode(diffDays) {
+  if (diffDays >= 7) {
+    if (!lightModeActive) {
+      lightModeActive = true;
+      applyLightMode();
+    }
+  } else {
+    lightModeActive = false;
+  }
+}
+
+function applyLightMode() {
+  // 把所有動作的 exWeights 暫時降為60%（不儲存到雲端，只影響本次顯示）
+  Object.keys(PLAN).forEach(key => {
+    const plan = PLAN[key];
+    if (!plan.exercises) return;
+    plan.exercises.forEach(ex => {
+      const wKey = `${plan.muscle}_${ex.name}`;
+      const base = exWeights[wKey] !== undefined ? exWeights[wKey] : ex.fed.weight;
+      if (typeof base === 'number') {
+        // 存原始重量備用，以 _orig_ 前綴暫存
+        if (exWeights[`_orig_${wKey}`] === undefined) {
+          exWeights[`_orig_${wKey}`] = base;
+        }
+        exWeights[wKey] = Math.round(base * 0.6 / 2.5) * 2.5; // 降60%並取最近2.5倍數
+      }
+    });
   });
 }
 
-function copyReport() {
-  var g = function(id){ return document.getElementById(id).value || '無'; };
-  var mStr = mode === 'train' ? '訓練日 (目標 2350~2400 卡)' : '辦公室休息日 (目標 2150~2200 卡)';
-  var w = document.getElementById('weight').value;
-  var txt = '【今日減脂紀錄 - ' + g('recDate') + '】\n' +
-            '- 狀態：' + mStr + '\n' +
-            (w ? '- 空腹體重：' + w + ' kg（請幫我評估本週掉秤進度）\n' : '') +
-            '- 早餐(超商)：' + g('breakfast') + '\n' +
-            '- 午餐(便當/外食)：' + g('lunch') + '\n' +
-            '- 練前/點心：' + g('snack') + '\n' +
-            '- 晚餐：' + g('dinner') + '\n' +
-            '- 今日運動：' + g('workout') + '\n' +
-            '- 身體與左腳踝狀況：' + g('status') + '\n\n' +
-            '請幫我計算今日總熱量與蛋白質克數，並給我明天的外食或訓練微調建議！';
-  navigator.clipboard.writeText(txt).then(function(){
-    showMsg('✅ 已複製！請貼上到 AI 對話視窗');
+function restoreLightMode() {
+  // 還原原始重量
+  Object.keys(exWeights).forEach(k => {
+    if (k.startsWith('_orig_')) {
+      const realKey = k.replace('_orig_', '');
+      exWeights[realKey] = exWeights[k];
+      delete exWeights[k];
+    }
   });
+  lightModeActive = false;
 }
 
-function resetForm() {
-  if (!confirm('確定要清空今日欄位嗎？')) return;
-  ['weight','breakfast','lunch','snack','dinner','workout','status'].forEach(function(k){
-    document.getElementById(k).value = '';
+// ══ 備份提醒 ══
+function getLastBackupDays() {
+  try {
+    const last = localStorage.getItem('lastBackupAt');
+    if (!last) return null;
+    const lastDate = new Date(last);
+    const now = new Date();
+    const diff = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));
+    return diff;
+  } catch { return null; }
+}
+
+function renderBackupReminder() {
+  const el = document.getElementById('backup-reminder');
+  if (!el) return;
+
+  const days = getLastBackupDays();
+
+  if (days === null) {
+    // 從未備份
+    el.style.display = 'flex';
+    el.style.background = 'rgba(74,158,255,0.08)';
+    el.style.borderColor = 'rgba(74,158,255,0.3)';
+    el.innerHTML = `
+      <div style="font-size:20px;flex-shrink:0">💾</div>
+      <div style="flex:1">
+        <div style="font-size:12px;font-weight:700;color:var(--blue);margin-bottom:2px">尚未備份過</div>
+        <div style="font-size:11px;color:var(--text2)">建議現在備份一次，避免資料遺失</div>
+      </div>
+      <button onclick="switchTab('settings');event.stopPropagation()" style="padding:6px 12px;background:var(--blue);border:none;border-radius:6px;color:#fff;font-family:'Space Mono',monospace;font-size:10px;cursor:pointer;white-space:nowrap">去備份</button>`;
+  } else if (days >= 3) {
+    // 超過3天未備份
+    const urgentColor = days >= 7 ? 'var(--accent2)' : 'var(--accent3)';
+    el.style.display = 'flex';
+    el.style.background = days >= 7 ? 'rgba(255,107,74,0.08)' : 'rgba(255,209,102,0.08)';
+    el.style.borderColor = days >= 7 ? 'rgba(255,107,74,0.3)' : 'rgba(255,209,102,0.3)';
+    el.innerHTML = `
+      <div style="font-size:20px;flex-shrink:0">${days >= 7 ? '🚨' : '⚠️'}</div>
+      <div style="flex:1">
+        <div style="font-size:12px;font-weight:700;color:${urgentColor};margin-bottom:2px">${days} 天沒備份了！</div>
+        <div style="font-size:11px;color:var(--text2)">距上次備份已超過 ${days} 天，建議立即備份</div>
+      </div>
+      <button onclick="switchTab('settings');event.stopPropagation()" style="padding:6px 12px;background:${urgentColor};border:none;border-radius:6px;color:#fff;font-family:'Space Mono',monospace;font-size:10px;cursor:pointer;white-space:nowrap">去備份</button>`;
+  } else {
+    // 3天內有備份，隱藏
+    el.style.display = 'none';
+  }
+}
+
+// ══ INIT ══
+async function init() {
+  // Show loading overlay
+  document.getElementById('loading-overlay').style.display = 'flex';
+
+  const now = new Date();
+  calYear = now.getFullYear();
+  calMonth = now.getMonth();
+
+  const days = ['週日','週一','週二','週三','週四','週五','週六'];
+  document.getElementById('today-date').textContent =
+    `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`;
+  document.getElementById('today-day').textContent = days[now.getDay()];
+
+  // Load all data from cloud (with localStorage fallback)
+  try {
+    [exWeights, log, weightLog, dietLog] = await Promise.all([
+      cloudLoad('exWeights', {}),
+      cloudLoad('trainLog', {}),
+      cloudLoad('weightLog', {}),
+      cloudLoad('dietLog', {})
+    ]);
+    document.getElementById('storage-badge').textContent = window.storage ? '☁️ 雲端同步' : '📱 本機儲存';
+    document.getElementById('storage-badge').style.color = window.storage ? 'var(--accent)' : 'var(--accent3)';
+  } catch(e) {
+    exWeights = {}; log = {}; weightLog = {}; dietLog = {};
+    document.getElementById('storage-badge').textContent = '⚠️ 載入失敗';
+    document.getElementById('storage-badge').style.color = 'var(--accent2)';
+  }
+
+  document.getElementById('loading-overlay').style.display = 'none';
+  initDietChecks();
+  renderBackupReminder();
+  renderCheckin();
+  renderCalendar();
+  renderWeightChart();
+}
+
+// ══ MODE ══
+function setMode(m) {
+  mode = m;
+  document.getElementById('btn-fed').className = 'mode-btn' + (m==='fed'?' active-fed':'');
+  document.getElementById('btn-fasted').className = 'mode-btn' + (m==='fasted'?' active-fasted':'');
+  renderCheckin();
+}
+
+// ══ CHECKIN RENDER ══
+function renderCheckin() {
+  const { key, plan } = getTodayPlan();
+  const el = document.getElementById('checkin-content');
+  setChecks = {};
+  actualSetData = {};
+
+  // ── 計算上次打卡距今幾天 ──
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const todayKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+
+  // 找出所有有訓練 session 的日期，排除今天
+  const trainingDates = Object.entries(log)
+    .filter(([date, entry]) => date !== todayKey && (entry.sessions || []).some(s => s.type === 'training'))
+    .map(([date]) => date)
+    .sort((a, b) => b.localeCompare(a)); // 最新的在前
+
+  let absentHTML = '';
+  if (trainingDates.length === 0) {
+    absentHTML = `
+      <div style="background:rgba(74,158,255,0.08);border:1px solid rgba(74,158,255,0.3);border-radius:12px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px">
+        <div style="font-size:22px;flex-shrink:0">🏁</div>
+        <div>
+          <div style="font-size:13px;color:var(--blue);font-weight:700;margin-bottom:2px">歡迎開始你的訓練旅程！</div>
+          <div style="font-size:11px;color:var(--text2)">尚無訓練紀錄，今天打卡第一筆吧！</div>
+        </div>
+      </div>`;
+  } else {
+    const lastDate = new Date(trainingDates[0]);
+    lastDate.setHours(0,0,0,0);
+    const diffMs = today - lastDate;
+    const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
+
+    // 超過7天自動降重量至60%
+    checkAndApplyLightMode(diffDays);
+
+    // 計算連續打卡天數（含今天如果今天已打卡）
+    let streak = 0;
+    let checkDate = new Date(today);
+    // 如果今天已打卡，從今天開始算；否則從昨天開始
+    const todayHasTraining = (log[todayKey]?.sessions || []).some(s => s.type === 'training');
+    if (!todayHasTraining) checkDate.setDate(checkDate.getDate() - 1);
+
+    while (true) {
+      const k = `${checkDate.getFullYear()}-${String(checkDate.getMonth()+1).padStart(2,'0')}-${String(checkDate.getDate()).padStart(2,'0')}`;
+      const hasTraining = (log[k]?.sessions || []).some(s => s.type === 'training');
+      if (!hasTraining) break;
+      streak++;
+      checkDate.setDate(checkDate.getDate() - 1);
+    }
+    if (todayHasTraining) streak = Math.max(streak, 1);
+
+    let bgColor, borderColor, icon, title, subtitle;
+
+    if (todayHasTraining) {
+      // 今天已打卡
+      bgColor = 'rgba(34,197,94,0.08)';
+      borderColor = 'rgba(34,197,94,0.3)';
+      icon = '✅';
+      title = `今天已完成訓練！`;
+      subtitle = streak > 1 ? `連續打卡 ${streak} 天，繼續保持！` : '今日訓練已記錄';
+    } else if (diffDays === 1) {
+      // 昨天有練
+      bgColor = 'rgba(0,229,192,0.08)';
+      borderColor = 'rgba(0,229,192,0.3)';
+      icon = '💪';
+      title = `上次訓練：昨天`;
+      subtitle = streak > 1 ? `連續打卡 ${streak} 天，今天繼續！` : '昨天有訓練，今天來繼續！';
+    } else if (diffDays === 2) {
+      bgColor = 'rgba(255,209,102,0.08)';
+      borderColor = 'rgba(255,209,102,0.3)';
+      icon = '⚡';
+      title = `已經 ${diffDays} 天沒訓練了`;
+      subtitle = '肌肉開始期待你回來了，今天動起來！';
+    } else if (diffDays === 3) {
+      bgColor = 'rgba(255,107,74,0.08)';
+      borderColor = 'rgba(255,107,74,0.3)';
+      icon = '🔥';
+      title = `${diffDays} 天沒訓練`;
+      subtitle = '已達休息上限！今天必須回來練，否則肌肉適應效果開始下降。';
+    } else if (diffDays >= 4 && diffDays <= 6) {
+      bgColor = 'rgba(255,107,74,0.12)';
+      borderColor = 'rgba(255,107,74,0.5)';
+      icon = '⚠️';
+      title = `${diffDays} 天沒訓練！`;
+      subtitle = '肌肉流失風險上升，訓練量建議從 70% 重量開始熱身，不要直接衝最大重量。';
+    } else if (diffDays >= 7) {
+      bgColor = 'rgba(192,57,43,0.12)';
+      borderColor = 'rgba(192,57,43,0.5)';
+      icon = '🚨';
+      title = `${diffDays} 天沒訓練！`;
+      subtitle = `空白超過一週。今天重新開始，重量降至 60%，以動作品質為主，不要強求原本重量。`;
+    } else {
+      // diffDays === 0（今天是訓練日但還沒打卡，上次是今天更早的 session）
+      bgColor = 'rgba(0,229,192,0.08)';
+      borderColor = 'rgba(0,229,192,0.3)';
+      icon = '💪';
+      title = '準備好訓練了嗎？';
+      subtitle = '今天是訓練日，加油！';
+    }
+
+    const lastDateStr = `${trainingDates[0].slice(5,7)}/${trainingDates[0].slice(8,10)}`;
+    absentHTML = `
+      <div style="background:${bgColor};border:1px solid ${borderColor};border-radius:12px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px">
+        <div style="font-size:26px;flex-shrink:0">${icon}</div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:700;margin-bottom:3px;color:var(--text)">${title}</div>
+          <div style="font-size:11px;color:var(--text2);line-height:1.5">${subtitle}</div>
+        </div>
+        ${diffDays > 0 && !todayHasTraining ? `<div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text3);text-align:right;flex-shrink:0">上次<br>${lastDateStr}</div>` : ''}
+      </div>`;
+  }
+
+  // Cycle day indicator
+  const cycleLabels = { UA:'上半身 A', UB:'上半身 B', UC:'上半身合併', L:'下半身', rest:'休息日' };
+  const cycleColors = { UA:'#c0392b', UB:'#1a5276', UC:'#d4800a', L:'#1e8449', rest:'var(--text3)' };
+  const cycleIdx = getCycleIndex();
+  const cycleHTML = `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:16px">
+      <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:2px;margin-bottom:8px">今日循環進度</div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        ${CYCLE.map((c, i) => `
+          <div style="padding:4px 10px;border-radius:6px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;
+            background:${i===cycleIdx ? (cycleColors[c]||'var(--accent)')+'22' : 'var(--surface2)'};
+            color:${i===cycleIdx ? (cycleColors[c]||'var(--accent)') : 'var(--text3)'};
+            border:1px solid ${i===cycleIdx ? (cycleColors[c]||'var(--accent)') : 'var(--border2)'};
+            font-weight:${i===cycleIdx?'700':'400'}">
+            ${cycleLabels[c]}
+          </div>
+        `).join('')}
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button onclick="shiftCycle(-1)" style="flex:1;padding:8px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text2);font-family:'Space Mono',monospace;font-size:11px;cursor:pointer">◀ 上一天</button>
+        <button onclick="shiftCycle(1)" style="flex:1;padding:8px;background:var(--accent);border:none;border-radius:8px;color:var(--bg);font-family:'Space Mono',monospace;font-size:11px;font-weight:700;cursor:pointer">完成今日 → 下一天</button>
+      </div>
+    </div>`;
+
+  if (plan.type === 'rest') {
+    el.innerHTML = absentHTML + cycleHTML + `<div class="rest-day-card">
+      <div class="rest-icon">😴</div>
+      <div class="rest-title">休息日</div>
+      <div class="rest-sub">今天不需要訓練，好好休息！<br><span style="color:var(--accent2);font-size:12px;display:inline-block;margin-top:6px">想加練的話，點下方「新增額外訓練」</span></div>
+    </div>`;
+    document.querySelector('.save-btn').style.display = 'none';
+    return;
+  }
+  document.querySelector('.save-btn').style.display = 'block';
+
+  const c = plan.cardio[mode];
+  const modeLabel = mode === 'fed' ? '🍚 進食後訓練' : '☕ 空腹訓練';
+  const modeColor = mode === 'fed' ? 'var(--accent3)' : 'var(--fasted)';
+  const paramClass = mode === 'fed' ? 'param' : 'param-fasted';
+
+  let warmupHTML = '';
+  if (plan.warmup && plan.warmup.length) {
+    warmupHTML = `<div class="warmup-section">
+      <div class="warmup-label">熱身項目</div>
+      <div class="warmup-items">
+        ${plan.warmup.map(w => `<div class="warmup-item">✦ ${w}</div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  let exHTML = '';
+  if (plan.exercises.length) {
+    const targetCount = plan.targetCount || 4;
+    const totalEx = plan.exercises.length;
+    exHTML = `
+      <div class="exercises-label">重訓動作
+        <span id="ex-target-progress" style="margin-left:8px;font-size:11px;color:var(--text3);font-weight:normal;letter-spacing:0">
+          完成 <span id="ex-done-count">0</span>／目標 ${targetCount} 個動作
+        </span>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.6">
+        共 ${totalEx} 個動作可選，完成 ${targetCount} 個即達標。
+        <span style="color:var(--accent2)">🔴 必做</span>　<span style="color:var(--text2)">⚪ 選做</span>
+      </div>`;
+
+    plan.exercises.forEach((ex, i) => {
+      const params = ex[mode];
+      const key = `${plan.muscle}_${ex.name}`;
+      const curWeight = exWeights[key] !== undefined ? exWeights[key] : params.weight;
+      const sets = params.sets;
+      const reps = params.reps;
+      const isRequired = ex.required !== false;
+
+      const increment = (ex.name.includes('側平舉') || ex.name.includes('彎舉') || ex.name.includes('飛鳥') || ex.name.includes('前平舉')) ? 1 : 2.5;
+      const nextWeightDisplay = typeof curWeight === 'number'
+        ? (curWeight + increment).toFixed(1).replace('.0','') + 'kg'
+        : '加1組';
+
+      let setsHTML = '';
+      for (let s = 0; s < sets; s++) {
+        setsHTML += `
+          <div class="set-row" id="set-${i}-${s}">
+            <div class="set-check" id="set-check-${i}-${s}" onclick="toggleSet(${i},${s})" style="cursor:pointer;flex-shrink:0"></div>
+            <div class="set-label">第 ${s+1} 組</div>
+            <div style="display:flex;align-items:center;gap:6px;flex:1">
+              <input
+                id="set-w-${i}-${s}"
+                type="number"
+                step="0.5"
+                value="${typeof curWeight==='number'?curWeight:''}"
+                placeholder="${typeof curWeight==='number'?curWeight:'BW'}"
+                oninput="onSetInput(${i},${s})"
+                onclick="event.stopPropagation()"
+                style="width:62px;background:var(--surface3);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--text);font-family:'Space Mono',monospace;font-size:12px;text-align:center"
+              />
+              <span style="color:var(--text3);font-size:11px">kg</span>
+              <span style="color:var(--text3);font-size:11px">×</span>
+              <input
+                id="set-r-${i}-${s}"
+                type="number"
+                step="1"
+                value="${typeof reps==='string' && reps.includes('～') ? reps.split('～')[1] : (isNaN(reps)?'':reps)}"
+                placeholder="${reps}"
+                oninput="onSetInput(${i},${s})"
+                onclick="event.stopPropagation()"
+                style="width:48px;background:var(--surface3);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--text);font-family:'Space Mono',monospace;font-size:12px;text-align:center"
+              />
+              <span style="color:var(--text3);font-size:11px">下</span>
+            </div>
+            <div class="set-rest" style="cursor:pointer" onclick="toggleSet(${i},${s})">完成</div>
+          </div>`;
+      }
+
+      // PO hint below sets
+      const poHint = `
+        <div id="po-hint-${i}" style="font-size:11px;padding:8px 0 4px;color:var(--text3);font-family:'Space Mono',monospace;letter-spacing:0.5px;display:none">
+          ✨ 已超越建議重量，勾選「達到漸進超負荷」！
+        </div>`;
+
+      const requiredBadge = isRequired
+        ? `<span style="font-size:9px;padding:2px 6px;background:rgba(255,107,74,0.15);color:var(--accent2);border:1px solid var(--accent2);border-radius:3px;margin-left:6px;font-family:'Space Mono',monospace">必做</span>`
+        : `<span style="font-size:9px;padding:2px 6px;background:var(--surface3);color:var(--text3);border:1px solid var(--border);border-radius:3px;margin-left:6px;font-family:'Space Mono',monospace">選做</span>`;
+
+      exHTML += `<div class="ex-card" id="ex-${i}">
+        <div class="ex-card-header" onclick="toggleExCard(${i})">
+          <div class="ex-num">${String(i+1).padStart(2,'0')}</div>
+          <div class="ex-name">${ex.name}${requiredBadge}</div>
+          <div class="ex-params">
+            <span class="val ${paramClass}" id="ex-weight-display-${i}">${curWeight}${typeof curWeight==='number'?'kg':''}</span>
+            <span style="color:var(--text3)"> × </span>
+            <span class="val">${sets}組</span>
+            <span id="ex-progress-${i}" style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text3);margin-left:6px">(0/${sets})</span>
+          </div>
+        </div>
+        <div class="ex-card-body" id="ex-body-${i}" style="display:none">
+          ${ex.note ? `<div style="font-size:11px;color:var(--blue);margin-bottom:8px;padding:6px 0;border-bottom:1px solid var(--border2)">📌 ${ex.note}</div>` : ''}
+          <div class="po-condition">
+            <strong>建議重量：</strong>${curWeight}${typeof curWeight==='number'?'kg':''} × ${sets}組 × ${reps}下<br>
+            <strong>超負荷條件：</strong>${ex.po}<br>
+            <span style="color:var(--text3)">達標後下次建議：</span>
+            <span class="next-weight" id="next-weight-${i}">${nextWeightDisplay}</span>
+          </div>
+          <div class="sets-list">${setsHTML}${poHint}</div>
+          <div class="check-row" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border2)">
+            <label class="check-option" id="check-std-${i}" onclick="selectResult(${i},'standard')">
+              <div class="check-indicator">○</div>一般標準完成
+            </label>
+            <label class="check-option" id="check-po-${i}" onclick="selectResult(${i},'progressive')">
+              <div class="check-indicator">★</div>達到漸進超負荷
+            </label>
+          </div>
+        </div>
+      </div>`;
+    });
+  }
+
+  let cardioHTML = '';
+  if (plan.type === 'cardio') {
+    cardioHTML = `<div class="rest-day-card" style="text-align:left;padding:20px">
+      <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:3px;margin-bottom:10px">有氧訓練</div>
+      <div class="cardio-info">
+        坡度 <span class="${paramClass}">${c.slope}</span>　
+        速度 <span class="${paramClass}">${c.speed} km/h</span>　
+        時間 <span class="${paramClass}">${c.min} 分鐘</span>
+      </div>
+    </div>`;
+  } else {
+    cardioHTML = `<div class="day-info-card" style="margin-top:16px">
+      <div class="day-info-header">
+        <div class="day-type-badge" style="background:rgba(0,229,192,0.1);color:${modeColor};border:1px solid ${modeColor}">${modeLabel}</div>
+      </div>
+      <div class="cardio-info">
+        重訓後跑步機：坡度 <span class="${paramClass}">${c.slope}</span>　速度 <span class="${paramClass}">${c.speed} km/h</span>　時間 <span class="${paramClass}">${c.min} 分鐘</span>
+      </div>
+    </div>`;
+  }
+
+  const lightModeBanner = lightModeActive ? `
+    <div style="background:rgba(192,57,43,0.1);border:1px solid rgba(192,57,43,0.4);border-radius:12px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px">
+      <div style="font-size:22px;flex-shrink:0">⚡</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:700;color:var(--accent2);margin-bottom:3px">輕量恢復模式已啟動</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.5">超過7天未訓練，所有重量已自動降至 <strong style="color:var(--accent2)">60%</strong>。先以動作品質為主，連續訓練3次後再恢復原始重量。</div>
+      </div>
+      <button onclick="confirmRestoreLightMode()" style="padding:6px 12px;background:transparent;border:1px solid var(--accent2);border-radius:6px;color:var(--accent2);font-family:'Space Mono',monospace;font-size:10px;cursor:pointer;white-space:nowrap;flex-shrink:0">手動恢復</button>
+    </div>` : '';
+
+  el.innerHTML = `
+    ${absentHTML}
+    ${lightModeBanner}
+    ${cycleHTML}
+    <div class="day-info-card">
+      <div class="day-info-header">
+        <div class="day-type-badge" style="background:rgba(74,158,255,0.1);color:${plan.color};border:1px solid ${plan.color}">${plan.muscle}</div>
+      </div>
+    </div>
+    ${warmupHTML}
+    ${exHTML}
+    ${cardioHTML}
+  `;
+}
+
+// Exercise result state
+let exResults = {};
+let setChecks = {}; // { exIdx: [bool, bool, ...] }
+let actualSetData = {}; // { exIdx: [ {weight, reps}, ... ] }
+
+function onSetInput(exIdx, setIdx) {
+  const { plan } = getTodayPlan();
+  if (!plan || !plan.exercises) return;
+  const ex = plan.exercises[exIdx];
+  const params = ex[mode];
+  const key = `${plan.muscle}_${ex.name}`;
+  const baseWeight = exWeights[key] !== undefined ? exWeights[key] : params.weight;
+
+  const wInput = document.getElementById(`set-w-${exIdx}-${setIdx}`);
+  const rInput = document.getElementById(`set-r-${exIdx}-${setIdx}`);
+  const enteredW = parseFloat(wInput.value);
+  const enteredR = parseInt(rInput.value);
+
+  // Store actual data
+  if (!actualSetData[exIdx]) actualSetData[exIdx] = [];
+  actualSetData[exIdx][setIdx] = {
+    weight: isNaN(enteredW) ? baseWeight : enteredW,
+    reps: isNaN(enteredR) ? 0 : enteredR
+  };
+
+  // Update header display with max weight entered
+  const allWeights = (actualSetData[exIdx] || []).map(s => s ? s.weight : baseWeight).filter(w => typeof w === 'number');
+  if (allWeights.length > 0) {
+    const maxW = Math.max(...allWeights);
+    const dispEl = document.getElementById(`ex-weight-display-${exIdx}`);
+    if (dispEl) dispEl.textContent = `${maxW}kg`;
+  }
+
+  // Auto-detect if PO threshold met: any set weight > base weight
+  if (typeof baseWeight === 'number' && !isNaN(enteredW) && enteredW > baseWeight) {
+    const increment = (ex.name.includes('側平舉') || ex.name.includes('彎舉') || ex.name.includes('飛鳥') || ex.name.includes('前平舉')) ? 1 : 2.5;
+    const newNext = (enteredW + increment).toFixed(1).replace('.0','') + 'kg';
+    const nextEl = document.getElementById(`next-weight-${exIdx}`);
+    if (nextEl) nextEl.textContent = newNext;
+    const hint = document.getElementById(`po-hint-${exIdx}`);
+    if (hint) hint.style.display = 'block';
+    wInput.style.borderColor = 'var(--accent)';
+  } else {
+    const hint = document.getElementById(`po-hint-${exIdx}`);
+    if (hint) hint.style.display = 'none';
+    if (wInput) wInput.style.borderColor = 'var(--border)';
+  }
+}
+
+function toggleExCard(i) {
+  const body = document.getElementById(`ex-body-${i}`);
+  body.style.display = body.style.display === 'none' ? 'block' : 'none';
+}
+
+function toggleSet(exIdx, setIdx) {
+  const { plan } = getTodayPlan();
+  if (!plan || !plan.exercises) return;
+
+  if (!setChecks[exIdx]) {
+    setChecks[exIdx] = new Array(plan.exercises[exIdx][mode].sets).fill(false);
+  }
+  setChecks[exIdx][setIdx] = !setChecks[exIdx][setIdx];
+
+  const row = document.getElementById(`set-${exIdx}-${setIdx}`);
+  const check = document.getElementById(`set-check-${exIdx}-${setIdx}`);
+  if (setChecks[exIdx][setIdx]) {
+    row.classList.add('done');
+    check.textContent = '✓';
+  } else {
+    row.classList.remove('done');
+    check.textContent = '';
+  }
+
+  // Update progress counter
+  const doneCount = setChecks[exIdx].filter(Boolean).length;
+  const totalSets = plan.exercises[exIdx][mode].sets;
+  const prog = document.getElementById(`ex-progress-${exIdx}`);
+  if (prog) prog.textContent = `(${doneCount}/${totalSets})`;
+
+  // Auto-mark card as completed when all sets done
+  const card = document.getElementById(`ex-${exIdx}`);
+  if (doneCount === totalSets) {
+    if (!exResults[exIdx]) {
+      exResults[exIdx] = 'standard';
+      const std = document.getElementById(`check-std-${exIdx}`);
+      if (std) std.className = 'check-option selected-standard';
+    }
+    card.className = 'ex-card ' + (exResults[exIdx] === 'progressive' ? 'progressive' : 'completed');
+  } else {
+    if (exResults[exIdx] === 'standard') {
+      exResults[exIdx] = null;
+      const std = document.getElementById(`check-std-${exIdx}`);
+      if (std) std.className = 'check-option';
+      card.className = 'ex-card';
+    }
+  }
+
+  // Update overall target progress
+  updateTargetProgress();
+}
+
+function updateTargetProgress() {
+  const { plan } = getTodayPlan();
+  if (!plan || !plan.exercises) return;
+  const targetCount = plan.targetCount || 4;
+  const doneCount = Object.values(exResults).filter(r => r === 'standard' || r === 'progressive').length;
+  const counter = document.getElementById('ex-done-count');
+  if (!counter) return;
+  counter.textContent = doneCount;
+  const label = counter.parentElement;
+  if (doneCount >= targetCount) {
+    label.style.color = 'var(--green)';
+    counter.textContent = `${doneCount} ✓`;
+  } else {
+    label.style.color = 'var(--text3)';
+  }
+}
+
+function selectResult(i, type) {
+  exResults[i] = type;
+  const std = document.getElementById(`check-std-${i}`);
+  const po = document.getElementById(`check-po-${i}`);
+  std.className = 'check-option' + (type==='standard'?' selected-standard':'');
+  po.className = 'check-option' + (type==='progressive'?' selected-progressive':'');
+  std.querySelector('.check-indicator').textContent = type==='standard'?'✓':'○';
+  po.querySelector('.check-indicator').textContent = type==='progressive'?'★':'★';
+
+  const card = document.getElementById(`ex-${i}`);
+  card.className = 'ex-card ' + (type==='progressive'?'progressive':'completed');
+  updateTargetProgress();
+}
+
+// ══ SAVE CHECKIN ══
+async function saveCheckin() {
+  const btn = document.querySelector('.save-btn');
+  btn.textContent = '⏳ 儲存中…';
+  btn.disabled = true;
+
+  const now = new Date();
+  const dateKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const { key: cycleKey, plan } = getTodayPlan();
+  const wVal = document.getElementById('today-weight').value;
+
+  if (!log[dateKey]) log[dateKey] = { sessions: [], weight: null, note: '' };
+  if (!log[dateKey].sessions) log[dateKey].sessions = [];
+
+  if (wVal) {
+    log[dateKey].weight = parseFloat(wVal);
+    weightLog[dateKey] = parseFloat(wVal);
+    await cloudSave('weightLog', weightLog);
+  }
+
+  if (plan.exercises) {
+    plan.exercises.forEach((ex, i) => {
+      if (exResults[i] === 'progressive') {
+        const key = `${plan.muscle}_${ex.name}`;
+        const baseWeight = exWeights[key] !== undefined ? exWeights[key] : ex[mode].weight;
+
+        // Use actual max weight entered, or base weight if nothing entered
+        const setData = actualSetData[i] || [];
+        const enteredWeights = setData.map(s => s ? s.weight : null).filter(w => typeof w === 'number' && !isNaN(w));
+        const actualMax = enteredWeights.length > 0 ? Math.max(...enteredWeights) : (typeof baseWeight === 'number' ? baseWeight : null);
+
+        if (typeof actualMax === 'number') {
+          const isSmallIncrement = ex.name.includes('側平舉') || ex.name.includes('彎舉') || ex.name.includes('飛鳥') || ex.name.includes('前平舉');
+          const increment = isSmallIncrement ? 1 : 2.5;
+          // New base = actualMax + increment (so next time starts from what they actually did)
+          exWeights[key] = parseFloat((actualMax + increment).toFixed(1));
+        }
+      }
+    });
+    await cloudSave('exWeights', exWeights);
+  }
+
+  const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const newSession = {
+    mode,
+    muscle: plan.muscle,
+    type: plan.type,
+    cycleKey,
+    timestamp: timeStr,
+    exercises: plan.exercises ? plan.exercises.map((ex, i) => ({
+      name: ex.name,
+      result: exResults[i] || null,
+      setData: actualSetData[i] || null
+    })) : []
+  };
+
+  log[dateKey].sessions.push(newSession);
+  await cloudSave('trainLog', log);
+
+  // Advance cycle to next day
+  advanceCycle();
+
+  btn.textContent = '💾 儲存今日打卡';
+  btn.disabled = false;
+
+  exResults = {};
+  renderCheckin();
+  renderCalendar();
+  renderWeightChart();
+  const sessionNum = log[dateKey].sessions.length;
+  showToast(`✓ 第 ${sessionNum} 次訓練已儲存！循環推進到下一天`);
+}
+
+// ══ CALENDAR ══
+function renderCalendar() {
+  const months = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+  document.getElementById('cal-month-label').textContent = `${calYear} ${months[calMonth]}`;
+
+  const grid = document.getElementById('cal-grid');
+  const dows = ['日','一','二','三','四','五','六'];
+  let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+  const first = new Date(calYear, calMonth, 1).getDay();
+  const days = new Date(calYear, calMonth+1, 0).getDate();
+  const today = new Date();
+  const todayKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+
+  for (let i = 0; i < first; i++) html += `<div class="cal-cell empty"></div>`;
+
+  for (let d = 1; d <= days; d++) {
+    const dateKey = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const entry = log[dateKey];
+    const isToday = dateKey === todayKey;
+    const isSelected = dateKey === selectedCalDate;
+    const dow = new Date(calYear, calMonth, d).getDay();
+    // Determine if rest day from log entry's cycleKey, or default to dot display from entry
+    const entrySession = entry && entry.sessions && entry.sessions[0];
+    const entryCycleKey = entrySession ? entrySession.cycleKey : null;
+
+    let cls = 'cal-cell';
+    let dots = '';
+
+    if (entry) {
+      const sessions = entry.sessions || (entry.mode ? [entry] : []);
+      if (sessions.length > 0) {
+        cls += ' has-training';
+        const hasFasted = sessions.some(s => s.mode === 'fasted');
+        const hasFed = sessions.some(s => s.mode === 'fed');
+        const hasExtra = sessions.some(s => s.isExtra);
+        if (hasFed) dots += `<div class="cal-dot" style="background:var(--accent3)"></div>`;
+        if (hasFasted) dots += `<div class="cal-dot" style="background:var(--fasted)"></div>`;
+        const poCount = sessions.flatMap(s => s.exercises||[]).filter(e=>e.result==='progressive').length;
+        if (poCount > 0) dots += `<div class="cal-dot" style="background:var(--accent)"></div>`;
+        if (hasExtra) dots += `<div class="cal-dot" style="background:var(--accent2)"></div>`;
+      // Diet dot
+      const dietEntry = dietLog[dateKey];
+      if (dietEntry && (dietEntry.breakfast || dietEntry.dinner)) {
+        const totals = dietEntry.totals || {};
+        const proteinOk = (totals.protein || 0) >= DIET_GOALS.protein * 0.8;
+        dots += `<div class="cal-dot" style="background:${proteinOk ? 'var(--green)' : 'var(--blue)'}"></div>`;
+      }
+      } else {
+        cls += ' has-rest';
+      }
+    } else {
+      // No entry - just show as empty
+    }
+
+    if (isToday) cls += ' today';
+    if (isSelected) cls += ' selected';
+
+    html += `<div class="${cls}" onclick="selectDate('${dateKey}', ${dow})">
+      <div class="cal-num">${d}</div>
+      <div class="cal-dots">${dots}</div>
+    </div>`;
+  }
+
+  grid.innerHTML = html;
+}
+
+function selectDate(dateKey, dow) {
+  selectedCalDate = dateKey;
+  renderCalendar();
+  showDetailPanel(dateKey, dow);
+}
+
+function showDetailPanel(dateKey, dow) {
+  const panel = document.getElementById('detail-panel');
+  const entry = log[dateKey] || {};
+  const plan = PLAN[dow];
+  const [y, m, d] = dateKey.split('-');
+  const days = ['週日','週一','週二','週三','週四','週五','週六'];
+  const dayLabel = `${y}年${parseInt(m)}月${parseInt(d)}日 ${days[dow]}`;
+
+  // Support both new (sessions array) and old format
+  const sessions = entry.sessions || (entry.mode ? [entry] : []);
+
+  let sessionsHTML = '';
+  if (sessions.length === 0) {
+    if (plan.type === 'rest') {
+      sessionsHTML = `<div style="color:var(--text3);font-size:13px;padding:8px 0 16px">休息日，無訓練紀錄</div>`;
+    } else {
+      sessionsHTML = `<div style="color:var(--text3);font-size:13px;padding:8px 0 16px">尚無打卡紀錄</div>`;
+    }
+  } else {
+    sessions.forEach((s, si) => {
+      const modeLabel = s.mode === 'fasted' ? '☕ 空腹' : '🍚 進食後';
+      const modeColor = s.mode === 'fasted' ? 'var(--fasted)' : 'var(--accent3)';
+      const extraTag = s.isExtra
+        ? `<span style="font-family:'Space Mono',monospace;font-size:9px;padding:2px 7px;background:rgba(255,107,74,0.15);color:var(--accent2);border:1px solid var(--accent2);border-radius:3px;margin-left:6px;letter-spacing:1px;">額外加練</span>`
+        : '';
+      let exRows = '';
+      if (s.exercises && s.exercises.length) {
+        exRows = s.exercises.map(e => {
+          const actualW = e.setData ? (() => {
+            const ws = e.setData.filter(d => d && typeof d.weight === 'number').map(d => d.weight);
+            return ws.length ? `${Math.max(...ws)}kg` : null;
+          })() : null;
+          return `
+          <div class="detail-ex-item">
+            <span class="detail-ex-name">${e.name}</span>
+            <div style="display:flex;align-items:center;gap:6px">
+              ${actualW ? `<span style="font-family:'Space Mono',monospace;font-size:10px;color:var(--accent3)">${actualW}</span>` : ''}
+              <span class="detail-ex-result ${e.result||''}">
+                ${e.result==='progressive'?'★ 達標超負荷': e.result==='standard'?'✓ 標準完成':'— 未記錄'}
+              </span>
+            </div>
+          </div>`;
+        }).join('');
+      }
+      const sessionTitle = s.isExtra ? `加練 ${modeLabel}` : `第 ${si+1} 次 ${modeLabel}`;
+      const muscleTag = s.muscle
+        ? `<span style="font-size:10px;color:var(--text3);margin-left:8px;font-family:'Space Mono',monospace">${s.muscle}</span>`
+        : '';
+      sessionsHTML += `
+        <div style="background:var(--surface2);border:1px solid ${s.isExtra ? 'rgba(255,107,74,0.35)' : 'var(--border)'};border-radius:10px;padding:12px 14px;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px">
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px">
+              <span style="font-family:'Space Mono',monospace;font-size:11px;color:${modeColor};font-weight:700">${sessionTitle}</span>
+              ${extraTag}${muscleTag}
+            </div>
+            <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text3)">${s.timestamp || ''}</div>
+          </div>
+          ${exRows ? `<div class="detail-exercises">${exRows}</div>` : '<div style="color:var(--text3);font-size:12px">有氧日</div>'}
+        </div>`;
+    });
+  }
+
+  const note = entry.note || '';
+
+  panel.className = 'detail-panel visible';
+  panel.innerHTML = `
+    <div class="detail-date">${dayLabel}</div>
+    <div class="detail-row">
+      <div class="detail-stat">
+        <div class="detail-stat-label">訓練次數</div>
+        <div class="detail-stat-val">${sessions.length > 0 ? sessions.length + ' 次' : '—'}</div>
+      </div>
+      <div class="detail-stat">
+        <div class="detail-stat-label">體重</div>
+        <div class="detail-stat-val">${entry.weight ? entry.weight + ' kg' : '—'}</div>
+      </div>
+    </div>
+    ${sessionsHTML}
+    <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:2px;margin-bottom:8px;margin-top:4px">備註</div>
+    <textarea class="note-area" id="note-${dateKey}" placeholder="填寫當天備註…">${note}</textarea>
+    <button class="note-save-btn" onclick="saveNote('${dateKey}')">儲存備註</button>
+  `;
+
+  // Diet section
+  const de = dietLog[dateKey];
+  if (de) {
+    const totals = de.totals || {};
+    let dietHTML = `<div style="margin-top:16px;font-family:'Space Mono',monospace;font-size:10px;color:var(--green);letter-spacing:2px;margin-bottom:10px">飲食紀錄</div>`;
+
+    DIET_PLAN.forEach(meal => {
+      const checks = de[meal.id] || [];
+      const eaten = meal.items.filter((_, i) => checks[i]).map(item => item.name);
+      if (eaten.length === 0) return;
+      const mealKcal = meal.items.reduce((s, item, i) => s + (checks[i] ? item.kcal : 0), 0);
+      const mealProtein = meal.items.reduce((s, item, i) => s + (checks[i] ? item.protein : 0), 0);
+      dietHTML += `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="font-size:12px;font-weight:700;color:${meal.color}">${meal.label}</span>
+          <span style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text3)">${mealKcal} kcal｜${mealProtein}g蛋白</span>
+        </div>
+        <div style="font-size:11px;color:var(--text2)">${eaten.join('、')}</div>
+      </div>`;
+    });
+
+    if (totals.kcal || totals.protein) {
+      const pOk = (totals.protein || 0) >= DIET_GOALS.protein * 0.8;
+      const wTotal = totals.water || 0;
+      const wOk = wTotal >= WATER_GOAL * 0.8;
+      dietHTML += `<div style="font-family:'Space Mono',monospace;font-size:11px;margin-top:6px;display:flex;flex-direction:column;gap:4px">
+        <div style="color:${pOk ? 'var(--green)' : 'var(--accent3)'}">
+          熱量：${totals.kcal || 0} kcal｜蛋白質：${totals.protein || 0}g ${pOk ? '✓ 達標' : '△ 未達標'}
+        </div>
+        <div style="color:${wOk ? '#38bdf8' : 'var(--text3)'}">
+          💧 飲水：${wTotal} ml ${wOk ? '✓ 達標' : '△ 未達標'}
+        </div>
+      </div>`;
+    }
+
+    panel.innerHTML += dietHTML;
+  }
+}
+
+async function saveNote(dateKey) {
+  const note = document.getElementById(`note-${dateKey}`).value;
+  if (!log[dateKey]) log[dateKey] = {};
+  log[dateKey].note = note;
+  await cloudSave('trainLog', log);
+  showToast('備註已儲存');
+}
+
+function calPrev() {
+  calMonth--;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+  document.getElementById('detail-panel').className = 'detail-panel';
+  selectedCalDate = null;
+}
+
+function calNext() {
+  calMonth++;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+  document.getElementById('detail-panel').className = 'detail-panel';
+  selectedCalDate = null;
+}
+
+// ══ WEIGHT CHART ══
+function renderWeightChart() {
+  const canvas = document.getElementById('weight-canvas');
+  const empty = document.getElementById('chart-empty');
+  const statsEl = document.getElementById('chart-stats');
+
+  const entries = Object.entries(weightLog).sort((a,b) => a[0].localeCompare(b[0]));
+
+  if (entries.length === 0) {
+    canvas.style.display = 'none';
+    empty.style.display = 'block';
+    statsEl.innerHTML = '';
+    return;
+  }
+
+  canvas.style.display = 'block';
+  empty.style.display = 'none';
+
+  const W = canvas.parentElement.offsetWidth || 600;
+  const H = 220;
+  canvas.width = W * 2;
+  canvas.height = H * 2;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2, 2);
+  ctx.clearRect(0, 0, W, H);
+
+  const weights = entries.map(e => e[1]);
+  const minW = Math.min(...weights) - 2;
+  const maxW = Math.max(...weights) + 2;
+  const pad = { top:16, right:16, bottom:32, left:48 };
+  const chartW = W - pad.left - pad.right;
+  const chartH = H - pad.top - pad.bottom;
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(42,53,72,0.8)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.top + (chartH / 4) * i;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + chartW, y); ctx.stroke();
+    const val = (maxW - (maxW - minW) * (i / 4)).toFixed(1);
+    ctx.fillStyle = '#4a5a72';
+    ctx.font = '10px Space Mono, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(val, pad.left - 6, y + 4);
+  }
+
+  // Target line at 75kg
+  if (75 >= minW && 75 <= maxW) {
+    const yt = pad.top + chartH * (1 - (75 - minW) / (maxW - minW));
+    ctx.strokeStyle = 'rgba(255,107,74,0.5)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.left, yt); ctx.lineTo(pad.left + chartW, yt); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#ff6b4a';
+    ctx.textAlign = 'left';
+    ctx.fillText('目標 75', pad.left + 4, yt - 4);
+  }
+
+  // Data points
+  const pts = entries.map((e, i) => ({
+    x: pad.left + (entries.length > 1 ? (i / (entries.length - 1)) * chartW : chartW / 2),
+    y: pad.top + chartH * (1 - (e[1] - minW) / (maxW - minW))
+  }));
+
+  // Fill
+  const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + chartH);
+  grad.addColorStop(0, 'rgba(0,229,192,0.2)');
+  grad.addColorStop(1, 'rgba(0,229,192,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pad.top + chartH);
+  pts.forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.lineTo(pts[pts.length-1].x, pad.top + chartH);
+  ctx.closePath();
+  ctx.fill();
+
+  // Line
+  ctx.strokeStyle = '#00e5c0';
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+  ctx.stroke();
+
+  // Dots
+  pts.forEach((p, i) => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#00e5c0';
+    ctx.fill();
   });
-  document.getElementById('recDate').valueAsDate = new Date();
-  recalc();
-  showMsg('已清空欄位');
+
+  // X labels (show max 6)
+  const step = Math.max(1, Math.floor(entries.length / 6));
+  ctx.fillStyle = '#4a5a72';
+  ctx.font = '9px Space Mono, monospace';
+  ctx.textAlign = 'center';
+  entries.forEach((e, i) => {
+    if (i % step === 0 || i === entries.length - 1) {
+      const [y, m, d] = e[0].split('-');
+      ctx.fillText(`${m}/${d}`, pts[i].x, H - 8);
+    }
+  });
+
+  // Stats
+  const start = weights[0];
+  const current = weights[weights.length - 1];
+  const lost = (start - current).toFixed(1);
+  const toGo = (current - 75).toFixed(1);
+  statsEl.innerHTML = `
+    <div class="chart-stat"><div class="chart-stat-val">${current}</div><div class="chart-stat-label">目前體重 kg</div></div>
+    <div class="chart-stat"><div class="chart-stat-val" style="color:var(--accent2)">-${lost > 0 ? lost : 0}</div><div class="chart-stat-label">已減少 kg</div></div>
+    <div class="chart-stat"><div class="chart-stat-val" style="color:var(--accent3)">${toGo > 0 ? toGo : '✓'}</div><div class="chart-stat-label">距目標 kg</div></div>
+  `;
+}
+
+// ══ TABS ══
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sec-' + tab).classList.add('active');
+  event.target.classList.add('active');
+  if (tab === 'weight') renderWeightChart();
+  if (tab === 'diet') renderDiet();
+  if (tab === 'progress') renderProgress();
+  if (tab === 'settings') renderSettings();
+}
+
+// ══ TOAST ══
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+init();
+
+// ══ SERVICE WORKER (PWA 離線支援) ══
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'trainlog-v1';
+    const ASSETS = []; // 單檔 HTML，無需額外資源
+
+    self.addEventListener('install', e => {
+      self.skipWaiting();
+    });
+
+    self.addEventListener('activate', e => {
+      self.clients.claim();
+    });
+
+    // 網路優先，失敗時用快取
+    self.addEventListener('fetch', e => {
+      e.respondWith(
+        fetch(e.request).catch(() => caches.match(e.request))
+      );
+    });
+  `;
+  const blob = new Blob([swCode], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(() => {});
 }
 </script>
 </body>
