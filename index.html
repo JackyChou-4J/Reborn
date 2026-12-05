@@ -881,7 +881,6 @@ canvas { width: 100% !important; }
   <div class="nav-tab" onclick="switchTab('calendar')">訓練紀錄</div>
   <div class="nav-tab" onclick="switchTab('weight')">體重趨勢</div>
   <div class="nav-tab" onclick="switchTab('progress')">進步追蹤</div>
-  <div class="nav-tab" onclick="switchTab('settings')">備份</div>
   <div style="margin-left:auto;padding:0 12px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;align-self:center" id="storage-badge">⏳ 載入中</div>
 </div>
 
@@ -915,9 +914,6 @@ canvas { width: 100% !important; }
     <input class="weight-input" id="today-weight" type="number" step="0.1" placeholder="--" />
     <span class="weight-unit">kg（選填）</span>
   </div>
-
-  <!-- 備份提醒 -->
-  <div id="backup-reminder" style="display:none;align-items:center;gap:12px;background:rgba(74,158,255,0.08);border:1px solid rgba(74,158,255,0.3);border-radius:12px;padding:12px 16px;margin-bottom:16px"></div>
 
   <div id="checkin-content"></div>
 
@@ -1153,67 +1149,6 @@ canvas { width: 100% !important; }
   <div id="progress-records" style="margin-top:20px"></div>
 </div>
 
-<!-- ====== SETTINGS / BACKUP ====== -->
-<div class="section" id="sec-settings">
-
-  <!-- Export -->
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:16px">
-    <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:3px;margin-bottom:6px">匯出備份</div>
-    <div style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.7">
-      將所有訓練、飲食、體重紀錄打包成 JSON 檔案。<br>
-      <span style="color:var(--accent3)">📱 iPhone 用戶：</span>點按鈕後會開新分頁，點右上角「<strong style="color:var(--text)">⎙ 分享</strong>」→「<strong style="color:var(--text)">儲存到檔案</strong>」或直接傳到 LINE。<br>
-      <span style="color:var(--text3)">💻 電腦用戶：</span>直接下載 JSON 檔案。
-    </div>
-    <button onclick="exportBackup()" style="width:100%;padding:14px;background:var(--accent);color:var(--bg);border:none;border-radius:10px;font-family:'Space Mono',monospace;font-size:13px;font-weight:700;letter-spacing:2px;cursor:pointer;margin-bottom:10px">
-      ⬇️ 匯出備份 JSON
-    </button>
-    <div id="export-info" style="font-size:11px;color:var(--text3);font-family:'Space Mono',monospace;text-align:center;display:none"></div>
-  </div>
-
-  <!-- Import -->
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:16px">
-    <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--accent2);letter-spacing:3px;margin-bottom:6px">匯入備份</div>
-    <div style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.7">
-      從之前匯出的 JSON 檔案還原資料。<br>
-      <span style="color:var(--accent2)">⚠️ 匯入會覆蓋目前的所有紀錄，請確認後再操作。</span>
-    </div>
-    <label style="display:block;width:100%;padding:14px;background:transparent;border:2px dashed var(--border);border-radius:10px;font-family:'Space Mono',monospace;font-size:13px;color:var(--text2);letter-spacing:2px;cursor:pointer;text-align:center;margin-bottom:10px;box-sizing:border-box">
-      📂 選擇備份檔案
-      <input type="file" accept=".json" onchange="importBackup(event)" style="display:none">
-    </label>
-    <div id="import-status" style="font-size:12px;font-family:'Space Mono',monospace;text-align:center;padding:8px;border-radius:6px;display:none"></div>
-  </div>
-
-  <!-- LINE guide -->
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:16px">
-    <div style="font-family:'Space Mono',monospace;font-size:10px;color:#06C755;letter-spacing:3px;margin-bottom:12px">📱 傳到 LINE 的步驟</div>
-    <div style="display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;gap:12px;align-items:flex-start">
-        <div style="background:#06C755;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;font-family:'Space Mono',monospace">1</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.6">點「匯出備份 JSON」，選擇<span style="color:var(--text)">「儲存到檔案」</span>→ 存到 iCloud Drive</div>
-      </div>
-      <div style="display:flex;gap:12px;align-items:flex-start">
-        <div style="background:#06C755;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;font-family:'Space Mono',monospace">2</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.6">打開 LINE → 點右下角「主頁」→ 找到<span style="color:var(--text)">「我的記事本」</span></div>
-      </div>
-      <div style="display:flex;gap:12px;align-items:flex-start">
-        <div style="background:#06C755;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;font-family:'Space Mono',monospace">3</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.6">點右下角「＋」→「檔案」→ 選剛才的 JSON 檔 → 傳送</div>
-      </div>
-      <div style="display:flex;gap:12px;align-items:flex-start">
-        <div style="background:#06C755;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;font-family:'Space Mono',monospace">4</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.6">換裝置時，從 LINE 記事本下載 JSON → 回到這個頁面點「匯入備份」</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Data summary -->
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px">
-    <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:3px;margin-bottom:14px">目前資料狀況</div>
-    <div id="data-summary" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px"></div>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1237,28 +1172,28 @@ const PLAN = {
     warmup:['5分鐘平地快走 (3.5 km/h)','空槓臥推 × 15下 × 2組','肩部繞環 × 10圈','胸背交替伸展 × 10'],
     exercises:[
       { name:'槓鈴臥推', required:true,
-        fed:{weight:70,sets:4,reps:'6～8',rest:120}, fasted:{weight:60,sets:4,reps:'6',rest:150},
+        fed:{weight:35,sets:4,reps:'6～8',rest:120}, fasted:{weight:30,sets:4,reps:'6',rest:150},
         po:'連續2次做到8下且有餘力 → 加2.5kg', note:'主項・胸部全面刺激' },
       { name:'槓鈴俯身划船', required:true,
-        fed:{weight:70,sets:4,reps:'6～8',rest:120}, fasted:{weight:60,sets:3,reps:'6',rest:150},
+        fed:{weight:35,sets:4,reps:'6～8',rest:120}, fasted:{weight:30,sets:3,reps:'6',rest:150},
         po:'連續2次做到8下 → 加2.5kg', note:'主項・背部厚度' },
       { name:'坐姿器械胸推', required:true,
-        fed:{weight:55,sets:3,reps:'10～12',rest:90}, fasted:{weight:45,sets:3,reps:'10',rest:120},
+        fed:{weight:25,sets:3,reps:'10～12',rest:90}, fasted:{weight:20,sets:3,reps:'10',rest:120},
         po:'連續2次做到12下 → 加5kg', note:'器械・胸部輔助' },
       { name:'滑輪下拉', required:true,
-        fed:{weight:60,sets:3,reps:'10',rest:90}, fasted:{weight:50,sets:3,reps:'10',rest:90},
+        fed:{weight:30,sets:3,reps:'10',rest:90}, fasted:{weight:25,sets:3,reps:'10',rest:90},
         po:'連續2次做到10下 → 加5kg', note:'背闊肌寬度' },
       { name:'上斜啞鈴臥推', required:false,
-        fed:{weight:30,sets:3,reps:'8～10',rest:90}, fasted:{weight:25,sets:3,reps:'8',rest:120},
+        fed:{weight:15,sets:3,reps:'8～10',rest:90}, fasted:{weight:12.5,sets:3,reps:'8',rest:120},
         po:'連續2次做到10下 → 加2.5kg', note:'上胸加強' },
       { name:'坐姿划船機', required:false,
-        fed:{weight:65,sets:3,reps:'10～12',rest:90}, fasted:{weight:55,sets:3,reps:'10',rest:120},
+        fed:{weight:30,sets:3,reps:'10～12',rest:90}, fasted:{weight:25,sets:3,reps:'10',rest:120},
         po:'連續2次做到12下 → 加5kg', note:'器械・背部中段' },
       { name:'滑輪三頭下壓', required:false,
-        fed:{weight:25,sets:3,reps:'12',rest:60}, fasted:{weight:20,sets:3,reps:'10',rest:90},
+        fed:{weight:12.5,sets:3,reps:'12',rest:60}, fasted:{weight:10,sets:3,reps:'10',rest:90},
         po:'連續2次做到12下 → 加2.5kg', note:'三頭孤立' },
       { name:'啞鈴彎舉', required:false,
-        fed:{weight:10,sets:3,reps:'12',rest:60}, fasted:{weight:7.5,sets:3,reps:'10',rest:90},
+        fed:{weight:5,sets:3,reps:'12',rest:60}, fasted:{weight:2.5,sets:3,reps:'10',rest:90},
         po:'連續2次做到12下 → 加2.5kg', note:'二頭孤立' },
     ]
   },
@@ -1270,28 +1205,28 @@ const PLAN = {
     warmup:['5分鐘平地快走 (3.5 km/h)','空槓硬舉 × 8下 × 2組','肩部繞環 × 10圈','頸部活動度 × 10'],
     exercises:[
       { name:'槓鈴硬舉', required:true,
-        fed:{weight:110,sets:3,reps:'5',rest:180}, fasted:{weight:90,sets:2,reps:'4',rest:180},
+        fed:{weight:55,sets:3,reps:'5',rest:180}, fasted:{weight:45,sets:2,reps:'4',rest:180},
         po:'連續2次品質良好 → 加2.5kg', note:'主項・全身最大肌群' },
       { name:'槓鈴肩推', required:true,
-        fed:{weight:30,sets:4,reps:'6～8',rest:120}, fasted:{weight:30,sets:3,reps:'6',rest:150},
+        fed:{weight:20,sets:4,reps:'6～8',rest:120}, fasted:{weight:20,sets:3,reps:'6',rest:150},
         po:'連續2次做到8下 → 加2.5kg', note:'主項・三角肌全面' },
       { name:'單臂啞鈴划船', required:true,
-        fed:{weight:30,sets:3,reps:'10',rest:90}, fasted:{weight:25,sets:3,reps:'8',rest:120},
+        fed:{weight:15,sets:3,reps:'10',rest:90}, fasted:{weight:12.5,sets:3,reps:'8',rest:120},
         po:'連續2次做到10下 → 加2.5kg', note:'單側背部平衡' },
       { name:'啞鈴側平舉', required:true,
-        fed:{weight:10,sets:4,reps:'12～15',rest:60}, fasted:{weight:7.5,sets:3,reps:'12',rest:90},
+        fed:{weight:5,sets:4,reps:'12～15',rest:60}, fasted:{weight:2.5,sets:3,reps:'12',rest:90},
         po:'連續2次做到15下 → 加2.5kg', note:'側三角孤立' },
       { name:'引體向上／輔助引體', required:false,
         fed:{weight:'體重',sets:3,reps:'力竭',rest:120}, fasted:{weight:'體重',sets:2,reps:'力竭',rest:120},
         po:'連續2次達8下 → 加負重5kg', note:'背寬・背闊肌' },
       { name:'反向蝴蝶機', required:false,
-        fed:{weight:35,sets:3,reps:'12～15',rest:60}, fasted:{weight:28,sets:3,reps:'12',rest:90},
+        fed:{weight:15,sets:3,reps:'12～15',rest:60}, fasted:{weight:15,sets:3,reps:'12',rest:90},
         po:'連續2次做到15下 → 加5kg', note:'器械・後三角' },
       { name:'錘式彎舉', required:false,
-        fed:{weight:12.5,sets:3,reps:'12',rest:60}, fasted:{weight:10,sets:3,reps:'10',rest:90},
+        fed:{weight:5,sets:3,reps:'12',rest:60}, fasted:{weight:5,sets:3,reps:'10',rest:90},
         po:'連續2次做到12下 → 加2.5kg', note:'肱肌＋前臂' },
       { name:'繩索側平舉', required:false,
-        fed:{weight:8,sets:3,reps:'15',rest:60}, fasted:{weight:6,sets:3,reps:'12',rest:90},
+        fed:{weight:5,sets:3,reps:'15',rest:60}, fasted:{weight:2.5,sets:3,reps:'12',rest:90},
         po:'連續2次做到15下 → 加1kg', note:'恆定張力・側三角' },
     ]
   },
@@ -1303,28 +1238,28 @@ const PLAN = {
     warmup:['5分鐘平地快走 (3.5 km/h)','空槓臥推 × 12下','空槓硬舉 × 8下','肩部繞環 × 10圈'],
     exercises:[
       { name:'槓鈴臥推', required:true,
-        fed:{weight:70,sets:3,reps:'6～8',rest:120}, fasted:{weight:60,sets:3,reps:'6',rest:150},
+        fed:{weight:35,sets:3,reps:'6～8',rest:120}, fasted:{weight:30,sets:3,reps:'6',rest:150},
         po:'連續2次做到8下且有餘力 → 加2.5kg', note:'主項・胸部（組數減為3組保留體力）' },
       { name:'單臂啞鈴划船', required:true,
-        fed:{weight:30,sets:3,reps:'10',rest:90}, fasted:{weight:25,sets:3,reps:'8',rest:120},
+        fed:{weight:15,sets:3,reps:'10',rest:90}, fasted:{weight:12.5,sets:3,reps:'8',rest:120},
         po:'連續2次做到10下 → 加2.5kg', note:'背部主項（取代俯身划船，避免背部過度疲勞）' },
       { name:'坐姿器械胸推', required:true,
-        fed:{weight:55,sets:3,reps:'10～12',rest:90}, fasted:{weight:45,sets:3,reps:'10',rest:120},
+        fed:{weight:25,sets:3,reps:'10～12',rest:90}, fasted:{weight:20,sets:3,reps:'10',rest:120},
         po:'連續2次做到12下 → 加5kg', note:'胸部追加' },
       { name:'啞鈴側平舉', required:true,
-        fed:{weight:10,sets:3,reps:'12～15',rest:60}, fasted:{weight:7.5,sets:3,reps:'12',rest:90},
+        fed:{weight:5,sets:3,reps:'12～15',rest:60}, fasted:{weight:2.5,sets:3,reps:'12',rest:90},
         po:'連續2次做到15下 → 加2.5kg', note:'側三角孤立' },
       { name:'滑輪下拉', required:false,
-        fed:{weight:60,sets:3,reps:'10',rest:90}, fasted:{weight:50,sets:3,reps:'10',rest:90},
+        fed:{weight:30,sets:3,reps:'10',rest:90}, fasted:{weight:25,sets:3,reps:'10',rest:90},
         po:'連續2次做到10下 → 加5kg', note:'背闊肌寬度' },
       { name:'槓鈴肩推', required:false,
-        fed:{weight:30,sets:3,reps:'6～8',rest:120}, fasted:{weight:30,sets:2,reps:'6',rest:150},
+        fed:{weight:20,sets:3,reps:'6～8',rest:120}, fasted:{weight:20,sets:2,reps:'6',rest:150},
         po:'連續2次做到8下 → 加2.5kg', note:'肩部主項（體力夠再加）' },
       { name:'啞鈴彎舉', required:false,
-        fed:{weight:10,sets:3,reps:'12',rest:60}, fasted:{weight:7.5,sets:3,reps:'10',rest:90},
+        fed:{weight:5,sets:3,reps:'12',rest:60}, fasted:{weight:2.5,sets:3,reps:'10',rest:90},
         po:'連續2次做到12下 → 加2.5kg', note:'二頭追加' },
       { name:'滑輪三頭下壓', required:false,
-        fed:{weight:25,sets:3,reps:'12',rest:60}, fasted:{weight:20,sets:3,reps:'10',rest:90},
+        fed:{weight:12.5,sets:3,reps:'12',rest:60}, fasted:{weight:10,sets:3,reps:'10',rest:90},
         po:'連續2次做到12下 → 加2.5kg', note:'三頭追加' },
     ]
   },
@@ -1336,28 +1271,28 @@ const PLAN = {
     warmup:['5分鐘平地慢走 (3.2 km/h)','空槓深蹲 × 12下 × 2組','髖關節繞環 × 10圈','彈力帶側走 × 10','腿後側靜態伸展 30秒 × 2'],
     exercises:[
       { name:'槓鈴背蹲', required:true,
-        fed:{weight:90,sets:4,reps:'6～8',rest:150}, fasted:{weight:80,sets:3,reps:'5',rest:180},
+        fed:{weight:45,sets:4,reps:'6～8',rest:150}, fasted:{weight:40,sets:3,reps:'5',rest:180},
         po:'連續2次做到8下 → 加2.5kg', note:'主項・腿部全面' },
       { name:'羅馬尼亞硬舉', required:true,
-        fed:{weight:90,sets:3,reps:'8',rest:120}, fasted:{weight:75,sets:3,reps:'6',rest:150},
+        fed:{weight:35,sets:3,reps:'8',rest:120}, fasted:{weight:35,sets:3,reps:'6',rest:150},
         po:'連續2次做到8下品質良好 → 加2.5kg', note:'後側鏈・股二頭臀部' },
       { name:'腿推機', required:true,
-        fed:{weight:130,sets:3,reps:'10',rest:90}, fasted:{weight:100,sets:2,reps:'8',rest:120},
+        fed:{weight:65,sets:3,reps:'10',rest:90}, fasted:{weight:50,sets:2,reps:'8',rest:120},
         po:'連續2次做到10下 → 加5kg', note:'器械・股四頭' },
       { name:'懸吊抬腿', required:true,
         fed:{weight:'體重',sets:3,reps:'12～15',rest:60}, fasted:{weight:'體重',sets:2,reps:'10',rest:60},
         po:'連續2次做到15下 → 組數加到4組', note:'核心下腹' },
       { name:'腿伸展機', required:false,
-        fed:{weight:45,sets:3,reps:'12～15',rest:60}, fasted:{weight:35,sets:3,reps:'12',rest:90},
+        fed:{weight:20,sets:3,reps:'12～15',rest:60}, fasted:{weight:15,sets:3,reps:'12',rest:90},
         po:'連續2次做到15下 → 加5kg', note:'器械・股四頭孤立' },
       { name:'坐姿腿彎舉機', required:false,
-        fed:{weight:40,sets:3,reps:'12',rest:60}, fasted:{weight:32,sets:3,reps:'10',rest:90},
+        fed:{weight:20,sets:3,reps:'12',rest:60}, fasted:{weight:15,sets:3,reps:'10',rest:90},
         po:'連續2次做到12下 → 加5kg', note:'器械・股二頭孤立' },
       { name:'跪姿後踢腿機', required:false,
-        fed:{weight:30,sets:3,reps:'15',rest:60}, fasted:{weight:25,sets:3,reps:'12',rest:90},
+        fed:{weight:15,sets:3,reps:'15',rest:60}, fasted:{weight:10,sets:3,reps:'12',rest:90},
         po:'連續2次做到15下 → 加5kg', note:'器械・臀部孤立' },
       { name:'站姿小腿推蹬機', required:false,
-        fed:{weight:60,sets:3,reps:'15',rest:60}, fasted:{weight:50,sets:3,reps:'12',rest:90},
+        fed:{weight:30,sets:3,reps:'15',rest:60}, fasted:{weight:25,sets:3,reps:'12',rest:90},
         po:'連續2次做到15下 → 加5kg', note:'器械・小腿' },
     ]
   }
@@ -1898,169 +1833,6 @@ async function saveDiet() {
   showToast('🥗 飲食＋飲水記錄已儲存！');
 }
 
-// ══ BACKUP & RESTORE ══
-async function exportBackup() {
-  const now = new Date();
-  const dateStr = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
-  const backup = {
-    _version: 1,
-    _exportedAt: now.toISOString(),
-    _exportedDate: dateStr,
-    trainLog: log,
-    weightLog: weightLog,
-    dietLog: dietLog,
-    exWeights: exWeights
-  };
-
-  const json = JSON.stringify(backup, null, 2);
-  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-  if (isIOS) {
-    // iOS：開新分頁顯示 JSON，點分享按鈕儲存
-    const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(json);
-    window.open(dataUri, '_blank');
-    setTimeout(() => showToast('📱 點右上角「⎙」→ 儲存到檔案 / 傳到 LINE'), 800);
-  } else {
-    // 電腦：直接下載
-    const blob = new Blob([json], { type: 'application/octet-stream' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `trainlog_backup_${dateStr}.json`;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => {
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 100);
-  }
-
-  // 記錄備份時間
-  try { localStorage.setItem('lastBackupAt', now.toISOString()); } catch {}
-
-  const info = document.getElementById('export-info');
-  if (info) {
-    const trainDays = Object.keys(log).length;
-    const weightDays = Object.keys(weightLog).length;
-    info.textContent = `✓ 已匯出：${trainDays} 天訓練紀錄、${weightDays} 筆體重資料`;
-    info.style.display = 'block';
-    info.style.color = 'var(--green)';
-  }
-
-  // 更新備份提醒狀態
-  renderBackupReminder();
-  showToast('✓ 備份已下載！存到 iCloud 或傳到 LINE');
-}
-
-async function importBackup(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-
-  const statusEl = document.getElementById('import-status');
-  statusEl.style.display = 'block';
-  statusEl.style.background = 'rgba(74,158,255,0.1)';
-  statusEl.style.color = 'var(--blue)';
-  statusEl.textContent = '⏳ 讀取中…';
-
-  try {
-    const text = await file.text();
-    const backup = JSON.parse(text);
-
-    if (!backup._version || !backup.trainLog) {
-      throw new Error('檔案格式不正確');
-    }
-
-    // Confirm before overwrite
-    const trainDays = Object.keys(backup.trainLog || {}).length;
-    const weightDays = Object.keys(backup.weightLog || {}).length;
-    const confirmed = confirm(
-      `確定要匯入備份嗎？\n\n` +
-      `備份日期：${backup._exportedDate || '未知'}\n` +
-      `訓練紀錄：${trainDays} 天\n` +
-      `體重資料：${weightDays} 筆\n\n` +
-      `⚠️ 這會覆蓋目前的所有資料！`
-    );
-
-    if (!confirmed) {
-      statusEl.textContent = '已取消';
-      statusEl.style.color = 'var(--text3)';
-      return;
-    }
-
-    // Restore data
-    log = backup.trainLog || {};
-    weightLog = backup.weightLog || {};
-    dietLog = backup.dietLog || {};
-    exWeights = backup.exWeights || {};
-
-    // Save to storage
-    await Promise.all([
-      cloudSave('trainLog', log),
-      cloudSave('weightLog', weightLog),
-      cloudSave('dietLog', dietLog),
-      cloudSave('exWeights', exWeights)
-    ]);
-
-    statusEl.style.background = 'rgba(34,197,94,0.1)';
-    statusEl.style.color = 'var(--green)';
-    statusEl.textContent = `✓ 匯入成功！${trainDays} 天訓練 + ${weightDays} 筆體重已還原`;
-
-    // Refresh all views
-    renderCheckin();
-    renderCalendar();
-    renderWeightChart();
-    renderDataSummary();
-    showToast('✓ 備份匯入成功！');
-
-  } catch(e) {
-    statusEl.style.background = 'rgba(255,107,74,0.1)';
-    statusEl.style.color = 'var(--accent2)';
-    statusEl.textContent = `✗ 匯入失敗：${e.message}`;
-  }
-
-  // Reset file input
-  event.target.value = '';
-}
-
-function renderDataSummary() {
-  const el = document.getElementById('data-summary');
-  if (!el) return;
-
-  const trainDays = Object.keys(log).length;
-  const weightDays = Object.keys(weightLog).length;
-  const dietDays = Object.keys(dietLog).length;
-
-  // Count total sessions
-  const totalSessions = Object.values(log).reduce((sum, entry) => {
-    return sum + ((entry.sessions || []).length);
-  }, 0);
-
-  // Latest weight
-  const weightEntries = Object.entries(weightLog).sort((a,b) => b[0].localeCompare(a[0]));
-  const latestWeight = weightEntries.length > 0 ? `${weightEntries[0][1]} kg` : '尚無資料';
-
-  // Storage type
-  const storageType = window.storage ? '☁️ 雲端' : '📱 本機';
-
-  el.innerHTML = [
-    { label: '訓練天數', val: `${trainDays} 天` },
-    { label: '訓練次數', val: `${totalSessions} 次` },
-    { label: '體重紀錄', val: `${weightDays} 筆` },
-    { label: '最新體重', val: latestWeight },
-    { label: '飲食紀錄', val: `${dietDays} 天` },
-    { label: '儲存方式', val: storageType },
-  ].map(item => `
-    <div style="background:var(--surface2);border-radius:8px;padding:12px 14px">
-      <div style="font-size:10px;color:var(--text3);font-family:'Space Mono',monospace;letter-spacing:1px;margin-bottom:4px">${item.label}</div>
-      <div style="font-size:16px;font-weight:700;font-family:'Space Mono',monospace;color:var(--text)">${item.val}</div>
-    </div>`).join('');
-}
-
-function renderSettings() {
-  renderDataSummary();
-}
-
 // ══ PROGRESS TRACKING ══
 let selectedProgressEx = null;
 let progressMetric = 'volume'; // 'volume' | 'weight' | 'reps'
@@ -2358,55 +2130,6 @@ function restoreLightMode() {
   lightModeActive = false;
 }
 
-// ══ 備份提醒 ══
-function getLastBackupDays() {
-  try {
-    const last = localStorage.getItem('lastBackupAt');
-    if (!last) return null;
-    const lastDate = new Date(last);
-    const now = new Date();
-    const diff = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));
-    return diff;
-  } catch { return null; }
-}
-
-function renderBackupReminder() {
-  const el = document.getElementById('backup-reminder');
-  if (!el) return;
-
-  const days = getLastBackupDays();
-
-  if (days === null) {
-    // 從未備份
-    el.style.display = 'flex';
-    el.style.background = 'rgba(74,158,255,0.08)';
-    el.style.borderColor = 'rgba(74,158,255,0.3)';
-    el.innerHTML = `
-      <div style="font-size:20px;flex-shrink:0">💾</div>
-      <div style="flex:1">
-        <div style="font-size:12px;font-weight:700;color:var(--blue);margin-bottom:2px">尚未備份過</div>
-        <div style="font-size:11px;color:var(--text2)">建議現在備份一次，避免資料遺失</div>
-      </div>
-      <button onclick="switchTab('settings');event.stopPropagation()" style="padding:6px 12px;background:var(--blue);border:none;border-radius:6px;color:#fff;font-family:'Space Mono',monospace;font-size:10px;cursor:pointer;white-space:nowrap">去備份</button>`;
-  } else if (days >= 3) {
-    // 超過3天未備份
-    const urgentColor = days >= 7 ? 'var(--accent2)' : 'var(--accent3)';
-    el.style.display = 'flex';
-    el.style.background = days >= 7 ? 'rgba(255,107,74,0.08)' : 'rgba(255,209,102,0.08)';
-    el.style.borderColor = days >= 7 ? 'rgba(255,107,74,0.3)' : 'rgba(255,209,102,0.3)';
-    el.innerHTML = `
-      <div style="font-size:20px;flex-shrink:0">${days >= 7 ? '🚨' : '⚠️'}</div>
-      <div style="flex:1">
-        <div style="font-size:12px;font-weight:700;color:${urgentColor};margin-bottom:2px">${days} 天沒備份了！</div>
-        <div style="font-size:11px;color:var(--text2)">距上次備份已超過 ${days} 天，建議立即備份</div>
-      </div>
-      <button onclick="switchTab('settings');event.stopPropagation()" style="padding:6px 12px;background:${urgentColor};border:none;border-radius:6px;color:#fff;font-family:'Space Mono',monospace;font-size:10px;cursor:pointer;white-space:nowrap">去備份</button>`;
-  } else {
-    // 3天內有備份，隱藏
-    el.style.display = 'none';
-  }
-}
-
 // ══ INIT ══
 async function init() {
   // Show loading overlay
@@ -2437,9 +2160,17 @@ async function init() {
     document.getElementById('storage-badge').style.color = 'var(--accent2)';
   }
 
+  // 一次性：清除舊的超負荷重量覆寫，讓新的建議重量生效
+  try {
+    if (!localStorage.getItem('weightsResetV2')) {
+      exWeights = {};
+      await cloudSave('exWeights', exWeights);
+      localStorage.setItem('weightsResetV2', '1');
+    }
+  } catch(e) {}
+
   document.getElementById('loading-overlay').style.display = 'none';
   initDietChecks();
-  renderBackupReminder();
   renderCheckin();
   renderCalendar();
   renderWeightChart();
@@ -2488,7 +2219,7 @@ function renderCheckin() {
     const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
 
     // 超過7天自動降重量至60%
-    checkAndApplyLightMode(diffDays);
+    // 輕量模式自動降重已停用（建議重量已手動調降）
 
     // 計算連續打卡天數（含今天如果今天已打卡）
     let streak = 0;
@@ -2545,7 +2276,7 @@ function renderCheckin() {
       borderColor = 'rgba(192,57,43,0.5)';
       icon = '🚨';
       title = `${diffDays} 天沒訓練！`;
-      subtitle = `空白超過一週。今天重新開始，重量降至 60%，以動作品質為主，不要強求原本重量。`;
+      subtitle = `空白超過一週。今天重新開始，請自行把重量降到約 60%，以動作品質為主，不要強求原本重量。`;
     } else {
       // diffDays === 0（今天是訓練日但還沒打卡，上次是今天更早的 session）
       bgColor = 'rgba(0,229,192,0.08)';
@@ -3321,7 +3052,6 @@ function switchTab(tab) {
   if (tab === 'weight') renderWeightChart();
   if (tab === 'diet') renderDiet();
   if (tab === 'progress') renderProgress();
-  if (tab === 'settings') renderSettings();
 }
 
 // ══ TOAST ══
